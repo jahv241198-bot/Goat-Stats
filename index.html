@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <title>GOAT Stats v3 — Plataforma Online Yu-Gi-Oh! GOAT Format</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PeerJS para juego Online P2P con código de sala -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            obsidian: { 950: '#09090b', 900: '#0f1014', 850: '#14161c', 800: '#1c1f28', 700: '#272b36' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #09090b; color: #f4f4f5; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f1014; }
+    ::-webkit-scrollbar-thumb { background: #272b36; border-radius: 9999px; }
+    .glass-card { background: rgba(20, 22, 28, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.06); }
+    @keyframes popIn { 0% { transform: scale(0.9); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
+    .animate-pop { animation: popIn 0.2s ease-out; }
+    .card-slot { aspect-ratio: 59 / 86; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-obsidian-950 text-zinc-100 antialiased">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-white/5 bg-obsidian-950/90 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchTab('stats')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 font-black text-obsidian-950">G</div>
+        <div class="leading-tight">
+          <h1 class="text-base font-extrabold tracking-tight text-white">GOAT <span class="text-amber-400">Stats</span> <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">v3</span></h1>
+          <p class="text-[10px] text-zinc-400 hidden sm:block">Abril 2005 · Full Card DB · Online P2P</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1 bg-obsidian-900 p-1 rounded-xl border border-white/5">
+        <button data-tab="stats" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold">Dashboard</button>
+        <button data-tab="duel" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold text-emerald-400">⚔ Duelo Online</button>
+        <button data-tab="decks" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold">Decks (Full DB)</button>
+        <button data-tab="tournaments" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold">Torneos</button>
+        <button data-tab="erratas" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold">Banlist</button>
+        <button data-tab="profile" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold">Perfil</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="db-status-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-obsidian-900 border border-white/10 text-[11px] text-zinc-300">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="db-status-text">Cargando DB...</span>
+        </div>
+        <button onclick="switchTab('profile')" class="pl-1.5 pr-3 py-1 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-xs font-medium flex items-center gap-2">
+          <img id="header-avatar-img" src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=GoatDuelist&backgroundColor=09090b" class="w-6 h-6 rounded-lg object-cover border border-amber-400/40" />
+          <span id="auth-btn-label" class="max-w-[85px] truncate">Duelista</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 pb-24 lg:pb-10">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-stats" class="tab-section space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Dashboard del Duelista</h2>
+          <p class="text-sm text-zinc-400">Estadísticas, racha y registro de partidas de GOAT Format.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="switchTab('duel')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-bold text-xs sm:text-sm">⚔ Jugar Duelo</button>
+          <button onclick="switchTab('register')" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 font-bold text-xs sm:text-sm">+ Partida</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-semibold text-zinc-400 uppercase">Partidas</p>
+          <p id="stat-total" class="text-2xl font-extrabold text-white mt-1">0</p>
+          <p id="stat-wlt-label" class="text-[11px] text-zinc-500">0W - 0L - 0T</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-semibold text-amber-400 uppercase">Winrate</p>
+          <p id="stat-winrate" class="text-2xl font-extrabold text-amber-400 mt-1">0%</p>
+          <div class="w-full h-1.5 bg-obsidian-800 rounded-full mt-2 overflow-hidden"><div id="stat-winrate-bar" class="h-full bg-amber-400" style="width:0%"></div></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-semibold text-sky-400 uppercase">Torneos Ganados</p>
+          <p id="stat-tournaments" class="text-2xl font-extrabold text-sky-400 mt-1">0</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <p class="text-[11px] font-semibold text-emerald-400 uppercase">Racha</p>
+          <p id="stat-streak" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-5">
+        <h3 class="text-base font-bold text-white mb-3">Historial Reciente</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[500px]">
+            <thead>
+              <tr class="border-b border-white/5 text-[11px] uppercase text-zinc-400">
+                <th class="pb-2">Fecha</th><th class="pb-2">Evento</th><th class="pb-2">Mi Deck</th><th class="pb-2">Rival</th><th class="pb-2 text-center">Res.</th><th class="pb-2 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body" class="divide-y divide-white/5 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB: REGISTRAR PARTIDA ==================== -->
+    <section id="tab-register" class="tab-section hidden max-w-xl mx-auto">
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-bold text-white">Registrar Partida</h2>
+        <form id="match-form" onsubmit="handleMatchSubmit(event)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <input id="input-date" type="date" required class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-sm text-white" />
+            <input id="input-event" type="text" placeholder="Evento (ej. Duelo Online)" required class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-sm text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <input id="input-my-deck" type="text" placeholder="Mi Deck" required class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-sm text-white" />
+            <input id="input-opp-deck" type="text" placeholder="Deck Rival" required class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-sm text-white" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer"><input type="radio" name="result" value="W" checked class="peer sr-only"/><div class="p-2.5 rounded-xl border border-white/10 bg-obsidian-900 text-center text-xs font-bold peer-checked:bg-emerald-500/20 peer-checked:border-emerald-500 peer-checked:text-emerald-400">Victoria (W)</div></label>
+            <label class="cursor-pointer"><input type="radio" name="result" value="L" class="peer sr-only"/><div class="p-2.5 rounded-xl border border-white/10 bg-obsidian-900 text-center text-xs font-bold peer-checked:bg-rose-500/20 peer-checked:border-rose-500 peer-checked:text-rose-400">Derrota (L)</div></label>
+            <label class="cursor-pointer"><input type="radio" name="result" value="T" class="peer sr-only"/><div class="p-2.5 rounded-xl border border-white/10 bg-obsidian-900 text-center text-xs font-bold peer-checked:bg-amber-500/20 peer-checked:border-amber-500 peer-checked:text-amber-400">Empate (T)</div></label>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-zinc-300"><input id="input-won-tournament" type="checkbox" class="accent-amber-500" /> Gané el torneo (+1)</label>
+          <div class="flex gap-2">
+            <button type="button" onclick="switchTab('stats')" class="px-4 py-2.5 rounded-xl bg-obsidian-800 text-xs font-semibold">Cancelar</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-amber-500 text-obsidian-950 font-bold text-xs">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MESA DE DUELO MANUAL + ONLINE P2P ==================== -->
+    <section id="tab-duel" class="tab-section hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-emerald-500/20">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">⚔ Mesa de Duelo GOAT <span id="p2p-status" class="text-[10px] px-2 py-0.5 rounded-full bg-obsidian-800 text-zinc-400">Modo Solo / Prueba</span></h2>
+          <p class="text-[11px] text-zinc-400">Juega solo o conéctate por internet con un amigo usando el código de sala (WebRTC / PeerJS).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="duel-deck-select" class="px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white"></select>
+          <button onclick="startSoloDuel()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-obsidian-950 font-bold text-xs">Cargar Deck</button>
+          <button onclick="createOnlineRoom()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-bold text-xs">Crear Sala Online</button>
+          <input id="peer-join-id" type="text" placeholder="Código rival" class="w-28 px-2.5 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white font-mono" />
+          <button onclick="joinOnlineRoom()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 font-bold text-xs">Unirse</button>
+        </div>
+      </div>
+
+      <div id="my-room-banner" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs">
+        <span>Tu código de sala online: <strong id="my-peer-id" class="font-mono text-emerald-300 text-sm select-all">---</strong></span>
+        <button onclick="copyText(document.getElementById('my-peer-id').textContent)" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-obsidian-950 font-bold">Copiar código</button>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div class="xl:col-span-9 glass-card rounded-2xl p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/5">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-sky-400">RIVAL</span>
+              <span id="duel-lp-opp" class="text-lg font-extrabold font-mono text-sky-400">8000</span>
+              <div class="flex gap-1">
+                <button onclick="duelLpChange('opp', -1000)" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">-1000</button>
+                <button onclick="duelLpChange('opp', -500)" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">-500</button>
+                <button onclick="duelLpChange('opp', 500)" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">+500</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1" id="phase-buttons">
+              <button onclick="setDuelPhase('DP')" class="phase-btn px-2 py-1 rounded text-[10px] font-bold bg-obsidian-800 text-zinc-400">DP</button>
+              <button onclick="setDuelPhase('SP')" class="phase-btn px-2 py-1 rounded text-[10px] font-bold bg-obsidian-800 text-zinc-400">SP</button>
+              <button onclick="setDuelPhase('M1')" class="phase-btn px-2 py-1 rounded text-[10px] font-bold bg-amber-500 text-obsidian-950">M1</button>
+              <button onclick="setDuelPhase('BP')" class="phase-btn px-2 py-1 rounded text-[10px] font-bold bg-obsidian-800 text-zinc-400">BP</button>
+              <button onclick="setDuelPhase('M2')" class="phase-btn px-2 py-1 rounded text-[10px] font-bold bg-obsidian-800 text-zinc-400">M2</button>
+              <button onclick="setDuelPhase('EP')" class="phase-btn px-2 py-1 rounded text-[10px] font-bold bg-obsidian-800 text-zinc-400">EP</button>
+            </div>
+          </div>
+
+          <div class="p-2 rounded-xl bg-obsidian-950/60 border border-sky-500/10">
+            <p class="text-[9px] font-bold uppercase text-sky-400/80 mb-1.5">Campo Rival (Sincronizado online)</p>
+            <div id="opp-field-grid" class="grid grid-cols-5 gap-2"></div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="grid grid-cols-6 gap-2 items-center">
+              <div class="text-center p-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-[10px] font-bold text-purple-300 cursor-pointer" onclick="openZoneViewer('field')">
+                CAMPO<div id="my-field-count" class="text-xs text-white mt-0.5">0</div>
+              </div>
+              <div id="my-monster-zones" class="col-span-5 grid grid-cols-5 gap-2"></div>
+            </div>
+            <div class="grid grid-cols-6 gap-2 items-center">
+              <div class="text-center p-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-[10px] font-bold text-amber-300 cursor-pointer" onclick="openZoneViewer('gy')">
+                GY<div id="my-gy-count" class="text-xs text-white mt-0.5">0</div>
+              </div>
+              <div id="my-st-zones" class="col-span-5 grid grid-cols-5 gap-2"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-emerald-400">TÚ</span>
+              <span id="duel-lp-me" class="text-lg font-extrabold font-mono text-emerald-400">8000</span>
+              <button onclick="duelLpChange('me', -1000)" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">-1000</button>
+              <button onclick="duelLpChange('me', -500)" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">-500</button>
+              <button onclick="duelLpChange('me', 500)" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">+500</button>
+              <button onclick="duelLpHalve('me')" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">1/2</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="duelDraw(1)" class="px-2.5 py-1 rounded-lg bg-amber-500 text-obsidian-950 font-bold text-[11px]">Robar (+1)</button>
+              <button onclick="duelDraw(5)" class="px-2.5 py-1 rounded-lg bg-obsidian-800 border border-white/10 text-zinc-200 font-semibold text-[11px]">Mano 5</button>
+              <button onclick="duelShuffle()" class="px-2.5 py-1 rounded-lg bg-obsidian-800 border border-white/10 text-zinc-200 font-semibold text-[11px]">Barajar</button>
+              <button onclick="spawnGoatToken()" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-semibold text-[11px]">+Token</button>
+              <button onclick="openZoneViewer('deck')" class="px-2.5 py-1 rounded-lg bg-obsidian-800 border border-white/10 text-sky-300 font-semibold text-[11px]">Deck (<span id="my-deck-count">0</span>)</button>
+              <button onclick="openZoneViewer('fusion')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-500/30 text-purple-300 font-semibold text-[11px]">Fusión (<span id="my-fusion-count">0</span>)</button>
+              <button onclick="openZoneViewer('banished')" class="px-2.5 py-1 rounded-lg bg-obsidian-800 border border-white/10 text-rose-300 font-semibold text-[11px]">Destierro (<span id="my-banished-count">0</span>)</button>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-obsidian-950 border border-white/10">
+            <p class="text-[10px] font-bold uppercase text-zinc-400 mb-2">Tu Mano (<span id="my-hand-count">0</span>) — Toca una carta para jugarla</p>
+            <div id="my-hand-grid" class="flex gap-2 overflow-x-auto pb-1 min-h-[100px]"></div>
+          </div>
+        </div>
+
+        <div class="xl:col-span-3 glass-card rounded-2xl p-4 flex flex-col max-h-[640px]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2">Registro y Chat</h3>
+          <div id="duel-log" class="flex-1 overflow-y-auto space-y-1.5 text-[11px] text-zinc-300 pr-1 min-h-[200px]"></div>
+          <form onsubmit="sendDuelChat(event)" class="flex gap-1.5 mt-3 pt-2 border-t border-white/5">
+            <input id="duel-chat-input" type="text" placeholder="Mensaje o acción..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-obsidian-900 border border-white/10 text-xs text-white" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 text-obsidian-950 font-bold text-xs">Enviar</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: DECKBUILDER (TODAS LAS CARTAS GOAT) ==================== -->
+    <section id="tab-decks" class="tab-section hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Creador de Decks (.ydk) — Full GOAT DB</h2>
+          <p class="text-sm text-zinc-400">Todas las cartas legales de Abril 2005 descargadas de YGOProDeck API.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="fetchFullGoatDatabase(true)" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300">↻ Recargar Full DB</button>
+          <label class="cursor-pointer px-3 py-2 rounded-xl bg-obsidian-800 border border-white/10 text-xs font-semibold text-zinc-200">Importar .ydk<input type="file" accept=".ydk,.txt" class="hidden" onchange="importYdkFile(event)" /></label>
+          <button onclick="exportYdkFile()" class="px-3 py-2 rounded-xl bg-obsidian-800 border border-amber-500/30 text-xs font-semibold text-amber-400">Exportar .ydk</button>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div id="saved-decks-pills" class="flex flex-wrap gap-2"></div>
+        <div class="flex items-center gap-2">
+          <input id="deck-name-input" type="text" placeholder="Nombre del deck" class="px-3 py-1.5 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white w-44" />
+          <button onclick="saveCurrentDeck()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-obsidian-950 font-bold text-xs">Guardar</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-4 flex flex-col gap-3 max-h-[650px]">
+          <input id="deck-card-search" type="text" oninput="renderDeckCardCatalog()" placeholder="Buscar entre todas las cartas GOAT..." class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian-900 border border-white/10 text-sm text-white" />
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setDeckCat('all')" class="deck-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500 text-obsidian-950" data-cat="all">Todas</button>
+            <button onclick="setDeckCat('Monster')" class="deck-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-obsidian-800 text-zinc-300" data-cat="Monster">Monstruos</button>
+            <button onclick="setDeckCat('Spell')" class="deck-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-obsidian-800 text-zinc-300" data-cat="Spell">Mágicas</button>
+            <button onclick="setDeckCat('Trap')" class="deck-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-obsidian-800 text-zinc-300" data-cat="Trap">Trampas</button>
+            <button onclick="setDeckCat('Fusion')" class="deck-cat-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-obsidian-800 text-zinc-300" data-cat="Fusion">Fusión</button>
+          </div>
+          <div id="deck-catalog-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-4">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex justify-between items-center mb-2">
+              <h3 class="text-sm font-bold text-white">Main Deck (40–60)</h3>
+              <span id="main-count-badge" class="text-xs font-bold text-amber-400">0</span>
+            </div>
+            <div id="deck-main-zone" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-64 overflow-y-auto"></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-4">
+              <div class="flex justify-between items-center mb-2"><h3 class="text-sm font-bold text-white">Side Deck (0–15)</h3><span id="side-count-badge" class="text-xs font-bold text-sky-400">0</span></div>
+              <div id="deck-side-zone" class="space-y-1 max-h-48 overflow-y-auto"></div>
+            </div>
+            <div class="glass-card rounded-2xl p-4">
+              <div class="flex justify-between items-center mb-2"><h3 class="text-sm font-bold text-white">Fusion Deck</h3><span id="fusion-count-badge" class="text-xs font-bold text-purple-400">0</span></div>
+              <div id="deck-fusion-zone" class="space-y-1 max-h-48 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TORNEOS ==================== -->
+    <section id="tab-tournaments" class="tab-section hidden space-y-4">
+      <div class="glass-card rounded-2xl p-5 text-center space-y-2">
+        <h2 class="text-xl font-bold text-white">Torneos Suizos</h2>
+        <p class="text-sm text-zinc-400">Usa la pestaña <strong>Duelo Online</strong> para jugar tus partidas del torneo directamente con código de sala, y registra el resultado en tu Dashboard.</p>
+        <button onclick="switchTab('duel')" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian-950 font-bold text-xs">Ir a Duelo Online</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: BANLIST ==================== -->
+    <section id="tab-erratas" class="tab-section hidden space-y-4">
+      <h2 class="text-2xl font-bold text-white">Banlist Abril 2005 (Referencia Rápida)</h2>
+      <div id="erratas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 6: PERFIL, FIREBASE & BACKUP ==================== -->
+    <section id="tab-profile" class="tab-section hidden space-y-5 max-w-3xl mx-auto">
+      <div class="glass-card rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-bold text-white">Perfil del Duelista</h2>
+        <div class="flex flex-col sm:flex-row gap-3 items-center">
+          <img id="profile-avatar-img" src="https://api.dicebear.com/9.x/bottts-neutral/svg?seed=GoatDuelist&backgroundColor=09090b" class="w-20 h-20 rounded-2xl border-2 border-amber-400/50 bg-obsidian-900" />
+          <div class="flex-1 w-full space-y-2">
+            <label class="block text-xs font-semibold text-zinc-400 uppercase">Nombre de Duelista</label>
+            <div class="flex gap-2">
+              <input id="profile-name-input" type="text" class="flex-1 px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-sm text-white" />
+              <button onclick="saveProfileName()" class="px-4 py-2 rounded-xl bg-amber-500 text-obsidian-950 font-bold text-xs">Guardar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuentas en la Nube (Firebase) -->
+      <div class="glass-card rounded-2xl p-6 space-y-3 border-emerald-500/20">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-base font-bold text-white">Cuenta en la Nube (Firebase)</h3>
+          <span id="cloud-auth-status" class="text-[11px] font-semibold text-zinc-400">Sin sesión (Modo Local)</span>
+        </div>
+        <p class="text-[11px] text-zinc-400">Crea tu cuenta para sincronizar tus partidas, mazos y perfil en cualquier PC o celular.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="cloud-user" type="text" placeholder="Nombre de usuario" class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+          <input id="cloud-email" type="email" placeholder="Correo electrónico" class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+          <input id="cloud-pass" type="password" placeholder="Contraseña (mín. 6)" class="px-3 py-2 rounded-xl bg-obsidian-900 border border-white/10 text-xs text-white" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="registerCloudUser(document.getElementById('cloud-email').value, document.getElementById('cloud-pass').value, document.getElementById('cloud-user').value)" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian-950 font-bold text-xs">Registrarse</button>
+          <button onclick="loginCloudUser(document.getElementById('cloud-email').value, document.getElementById('cloud-pass').value)" class="px-4 py-2 rounded-xl bg-amber-500 text-obsidian-950 font-bold text-xs">Iniciar Sesión</button>
+          <button onclick="syncToCloud()" class="px-4 py-2 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 font-bold text-xs">Guardar en la Nube</button>
+          <button onclick="logoutCloudUser()" class="px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 font-semibold text-xs">Cerrar Sesión</button>
+        </div>
+      </div>
+
+      <!-- Backup JSON -->
+      <div class="glass-card rounded-2xl p-6 space-y-3 border-amber-500/20">
+        <h3 class="text-base font-bold text-white">Copia de Seguridad (Exportar / Importar JSON)</h3>
+        <p class="text-xs text-zinc-400">Guarda un archivo con todas tus partidas, mazos y perfil para no perder nada si cambias de dispositivo o navegador.</p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="exportBackupJson()" class="px-4 py-2 rounded-xl bg-amber-500 text-obsidian-950 font-bold text-xs">Descargar Respaldo (.json)</button>
+          <label class="cursor-pointer px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-white/10 text-zinc-200 font-semibold text-xs">
+            Restaurar Respaldo (.json)
+            <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Card Preview Modal -->
+  <div id="card-preview-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeCardPreview()">
+    <div class="w-full max-w-lg glass-card rounded-2xl p-5 flex flex-col sm:flex-row gap-4 border border-white/15" onclick="event.stopPropagation()">
+      <img id="preview-img" src="" class="w-40 mx-auto sm:mx-0 rounded-xl border border-white/10 object-contain bg-obsidian-950" />
+      <div class="flex-1 flex flex-col justify-between gap-2 text-xs">
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-start gap-2">
+            <h3 id="preview-name" class="text-base font-extrabold text-white"></h3>
+            <button onclick="closeCardPreview()" class="text-zinc-400 hover:text-white text-sm">✕</button>
+          </div>
+          <p id="preview-meta" class="text-amber-400 font-semibold"></p>
+          <p id="preview-desc" class="text-zinc-300 leading-relaxed max-h-48 overflow-y-auto"></p>
+        </div>
+        <div id="preview-actions" class="flex flex-wrap gap-1.5 pt-2 border-t border-white/10"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zone Viewer Modal -->
+  <div id="zone-viewer-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onclick="closeZoneViewer()">
+    <div class="w-full max-w-2xl glass-card rounded-2xl p-5 space-y-3 border border-white/15" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center">
+        <h3 id="zone-viewer-title" class="text-base font-bold text-white">Zona</h3>
+        <button onclick="closeZoneViewer()" class="text-zinc-400 hover:text-white">✕</button>
+      </div>
+      <div id="zone-viewer-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-96 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-obsidian-950/95 border-t border-white/10 grid grid-cols-5 h-14 text-[10px] font-semibold">
+    <button data-tab="stats" class="mobile-nav-btn flex flex-col items-center justify-center">Stats</button>
+    <button data-tab="duel" class="mobile-nav-btn flex flex-col items-center justify-center text-emerald-400">Duelo</button>
+    <button data-tab="decks" class="mobile-nav-btn flex flex-col items-center justify-center">Decks</button>
+    <button data-tab="erratas" class="mobile-nav-btn flex flex-col items-center justify-center">Banlist</button>
+    <button data-tab="profile" class="mobile-nav-btn flex flex-col items-center justify-center">Perfil</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'goat_stats_v3_state';
+    const CARD_CACHE_KEY = 'goat_stats_v3_full_cards';
+    const BANLIST_LIMITS = {
+      83764718:0, 44763025:0, 12580477:0, 4031928:0, 19613556:0, 34124316:0, 74191942:0, 83555666:0, 78010363:0, 5851097:0, 57728570:0,
+      55144522:1, 79571449:1, 44763026:1, 72989439:1, 19613557:1, 5318639:1, 45986603:1, 83555667:1, 26202165:1, 8131171:1, 44095762:1, 53582587:1, 97077563:1, 70828912:1, 42703248:1, 70368879:1, 33184167:1, 35026117:1, 43228023:1, 33508719:1,
+      71044499:2, 14087893:2, 29401950:2, 15259703:2, 40619825:2, 92924317:2
+    };
+
+    const BANLIST_UI = [
+      { name: "Pot of Greed", limit: 1, note: "Roba 2 cartas." },
+      { name: "Graceful Charity", limit: 1, note: "Roba 3, descarta 2." },
+      { name: "Delinquent Duo", limit: 1, note: "Paga 1000 LP, rival descarta 2." },
+      { name: "Black Luster Soldier - Envoy of the Beginning", limit: 1, note: "Tiene prioridad de ignición en GOAT." },
+      { name: "Ring of Destruction", limit: 1, note: "Sin errata: apunta a cualquier monstruo boca arriba y daño simultáneo." },
+      { name: "Sinister Serpent", limit: 1, note: "Sin errata: vuelve a la mano en cada Standby Phase." },
+      { name: "Night Assailant", limit: 1, note: "Sin errata: puede regresarse a sí mismo u otro." },
+      { name: "Nobleman of Crossout", limit: 2, note: "Destierra boca abajo y copias si es Flip." },
+      { name: "Book of Moon", limit: 2, note: "Semi-Limitada en Abril 2005." },
+      { name: "Monster Reborn", limit: 0, note: "Prohibida en Abril 2005." },
+      { name: "Dark Hole", limit: 0, note: "Prohibida en Abril 2005." },
+      { name: "Raigeki", limit: 0, note: "Prohibida en Abril 2005." }
+    ];
+
+    let fullCardCatalog = [];
+    let cardMap = {};
+    let state = {
+      profile: { name: 'Duelista GOAT', avatar: 'https://api.dicebear.com/9.x/bottts-neutral/svg?seed=GoatDuelist&backgroundColor=09090b' },
+      matches: [
+        { id: 'd1', date: '2026-12-21', event: 'Locals GOAT', myDeck: 'Chaos Control', oppDeck: 'Goat Control', result: 'W', wonTournament: true }
+      ],
+      savedDecks: [
+        {
+          id: 'deck-chaos-base', name: 'Chaos Control (Base)',
+          main: [72989439, 55144522, 79571449, 44763026, 19613557, 5318639, 45986603, 83555667, 26202165, 8131171, 44095762, 53582587, 97077563, 70828912, 70368879, 33184167, 73915051, 73915051, 73915051, 23171610, 23171610, 80344569, 80344569, 31560081, 31560081, 46411259, 46411259, 71044499, 71044499, 14087893, 14087893, 60082869, 60082869, 41420027, 41420027, 93016201, 42829885, 86988864, 95477949, 16226786],
+          side: [40605147, 40605147, 29401950, 29401950],
+          fusion: [63519819, 63519819, 63519819, 48686504, 48686504, 45985838, 96316857, 88240808]
+        }
+      ]
+    };
+
+    let activeDeckDraft = JSON.parse(JSON.stringify(state.savedDecks[0]));
+    let deckCat = 'all';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch {}
