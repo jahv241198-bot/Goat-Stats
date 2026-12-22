@@ -72,15 +72,34 @@
         </button>
       </div>
 
-      <!-- Estado del Anfitrión / Crear Torneo -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="text-sm font-bold text-white">Estado del Torneo</p>
-          <p id="host-status-text" class="text-xs text-slate-400">No hay anfitrión asignado. Inicia sesión y pulsa "Crear Torneo" para dirigirlo.</p>
+      <!-- Estado del Anfitrión / Código de Sala del Torneo -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-bold text-white">Estado del Torneo</p>
+            <p id="host-status-text" class="text-xs text-slate-400">No hay anfitrión asignado. Inicia sesión y pulsa "Crear Torneo" para generar un código.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="tournament-code-badge" class="hidden bg-slate-950 border border-amber-500/60 rounded-lg px-3 py-1.5 flex items-center gap-2">
+              <span class="text-[11px] text-slate-400">Código:</span>
+              <strong id="tournament-code-display" class="text-sm font-mono text-amber-400 select-all">—</strong>
+              <button onclick="copyTournamentCode()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded">Copiar</button>
+            </div>
+            <button onclick="claimTournamentHost()" id="btn-claim-host" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-xs transition">
+              🎯 Crear Torneo (Ser Anfitrión)
+            </button>
+          </div>
         </div>
-        <button onclick="claimTournamentHost()" id="btn-claim-host" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-xs transition">
-          🎯 Crear Torneo (Ser Anfitrión)
-        </button>
+
+        <!-- Unirse con código desde otro celular -->
+        <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
+          <span class="text-xs text-slate-400">¿Tienes código de un torneo?</span>
+          <input id="join-tournament-code" type="text" placeholder="Ej. GOAT-4821" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-mono uppercase w-36 focus:outline-none focus:border-sky-400" />
+          <input id="join-tournament-deck" type="text" placeholder="Tu mazo (opcional)" class="flex-1 min-w-[140px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-sky-400" />
+          <button onclick="joinTournamentByCode()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition">
+            Unirme con Código
+          </button>
+        </div>
       </div>
 
       <!-- Herramientas de mesa: Reloj, Moneda y Dados -->
@@ -385,7 +404,7 @@
     </section>
 
     <!-- ===================================== -->
-    <!-- SECCIÓN: MAZOS (SOLO GOAT + BANLIST)  -->
+    <!-- SECCIÓN: MAZOS (GOAT + YDK + BANLIST) -->
     <!-- ===================================== -->
     <section id="section-deck" class="hidden space-y-6">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
@@ -418,17 +437,26 @@
             <span class="text-xs text-slate-400">Main: <strong id="deck-count" class="text-white">0</strong>/40-60 • Side: <strong id="side-count" class="text-sky-400">0</strong>/15 • Fusion: <strong id="fusion-count" class="text-purple-400">0</strong></span>
           </div>
           <div class="flex flex-wrap gap-2">
+            <!-- Importar YDK -->
+            <label class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
+              📂 Importar .ydk
+              <input type="file" accept=".ydk,.txt" class="hidden" onchange="importYDKFile(event)" />
+            </label>
+            <button onclick="exportYDKFile()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
+              ⬇ Exportar .ydk
+            </button>
             <button onclick="exportDeckText()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
-              📋 Exportar Lista
+              📋 Copiar Texto
             </button>
             <button onclick="saveDeck()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
-              Guardar Mazo
+              Guardar
             </button>
             <button onclick="clearDeck()" class="bg-rose-600/80 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
               Limpiar
             </button>
           </div>
         </div>
+        <p id="ydk-status" class="text-xs text-sky-300 min-h-[1rem]"></p>
 
         <div>
           <h3 class="text-xs uppercase tracking-wider text-amber-400 font-bold mb-2">Main Deck</h3>
@@ -499,7 +527,7 @@
       <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
         <div>
           <h2 class="text-lg font-bold text-amber-400">Cuenta y Perfil de Duelista</h2>
-          <p class="text-xs text-slate-400">Personaliza tu nombre y desbloquea banners exclusivos de cartas de Yu-Gi-Oh! ganando torneos.</p>
+          <p class="text-xs text-slate-400">Personaliza tu nombre, usa un banner exclusivo por torneos ganados o sube tu propia imagen.</p>
         </div>
 
         <div id="auth-logged-out" class="space-y-3">
@@ -519,7 +547,7 @@
         <div id="auth-logged-in" class="hidden space-y-5">
           <!-- Vista previa del banner del usuario -->
           <div class="relative overflow-hidden rounded-xl border border-amber-500/40 h-32 flex items-end p-4 bg-slate-950">
-            <div id="profile-banner-preview" class="absolute inset-0 bg-cover bg-center opacity-60"></div>
+            <div id="profile-banner-preview" class="absolute inset-0 bg-cover bg-center opacity-70"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
             <div id="profile-banner-tag" class="hidden absolute top-3 right-3 bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-1 rounded-full shadow-lg tracking-wider animate-pulse">
               COUTORREAAAAA!!!
@@ -537,8 +565,29 @@
             </button>
           </div>
 
+          <!-- Banner Personalizado (URL o Teléfono - Sin valor competitivo) -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-sky-400">Banner Personalizado (Solo estético, sin valor)</h3>
+              <p class="text-[11px] text-slate-400">Pega un enlace de imagen de la web o sube una foto desde tu teléfono/PC.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <input id="custom-banner-url" type="url" placeholder="https://ejemplo.com/mi-imagen.jpg" class="flex-1 min-w-[200px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-sky-400" />
+              <button onclick="applyCustomBannerUrl()" class="bg-sky-600 hover:bg-sky-500 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition">
+                Usar Enlace
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer transition">
+                📱 Subir imagen de mi teléfono / PC
+                <input type="file" accept="image/*" class="hidden" onchange="uploadCustomBannerFile(event)" />
+              </label>
+              <button onclick="clearCustomBanner()" class="text-xs text-rose-400 hover:text-rose-300">Quitar personalizada</button>
+            </div>
+          </div>
+
           <div class="space-y-2">
-            <h3 class="text-sm font-bold text-white">Banners Exclusivos de Yu-Gi-Oh!</h3>
+            <h3 class="text-sm font-bold text-white">Banners Exclusivos de Yu-Gi-Oh! (Por Torneos Ganados)</h3>
             <div id="banners-grid" class="grid sm:grid-cols-2 gap-3"></div>
           </div>
 
@@ -639,7 +688,6 @@
       console.warn('Firebase bloqueado por el navegador (modo local activo):', err);
     }
 
-    // Banners exclusivos según torneos ganados
     const BANNERS = [
       { id: 'kuriboh', name: 'Kuriboh (Estándar)', req: 0, img: 'https://images.ygoprodeck.com/images/cards_cropped/40640057.jpg' },
       { id: 'dark_magician', name: 'Dark Magician (Estándar)', req: 0, img: 'https://images.ygoprodeck.com/images/cards_cropped/46986414.jpg' },
@@ -649,7 +697,6 @@
       { id: 'parrot_coutorrea', name: 'Parrot Dragon — COUTORREAAAAA!!! (10+ Torneos)', req: 10, tag: 'COUTORREAAAAA!!!', img: 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg' }
     ];
 
-    // Banlist Oficial GOAT Format (Abril 2005) - Principales cartas Limitadas (1) y Semi-limitadas (2)
     const GOAT_LIMITED = new Set([
       "black luster soldier - envoy of the beginning", "breaker the magical warrior",
       "card destruction", "ceasefire", "change of heart", "confiscation",
@@ -673,11 +720,12 @@
     ]);
 
     let currentUser = null;
-    let userProfile = { displayName: '', banner: 'kuriboh', titles: 0, friends: [] };
+    let userProfile = { displayName: '', banner: 'kuriboh', customBannerUrl: '', titles: 0, friends: [] };
     let myDeck = [];
     let sideDeck = [];
     let fusionDeck = [];
     let stats = { wins: 0, losses: 0 };
+    let tournamentCode = '';
     let tournamentHostUid = null;
     let tournamentHostName = '';
     let tournamentPlayers = [];
@@ -687,10 +735,13 @@
     let playedPairs = [];
 
     function getBannerObj(bannerId) { return BANNERS.find(b => b.id === bannerId) || BANNERS[0]; }
-    function getBannerImg(bannerId) { return getBannerObj(bannerId).img; }
+    function getBannerImg(bannerId, customUrl) {
+      if (bannerId === 'custom' && customUrl) return customUrl;
+      return getBannerObj(bannerId).img;
+    }
 
     // ==============================
-    // 3. TORNEO PRESENCIAL, SUIZAS Y ANFITRIÓN
+    // 3. TORNEO PRESENCIAL, CÓDIGO DE SALA, SUIZAS Y ANFITRIÓN
     // ==============================
     async function saveTournamentCloud() {
       safeSetItem('goat_tournament_players', JSON.stringify(tournamentPlayers));
@@ -699,6 +750,7 @@
       if (!db) return;
       try {
         await db.collection('public_tournament').doc('local_ranking').set({
+          code: tournamentCode || '',
           hostUid: tournamentHostUid || null,
           hostName: tournamentHostName || '',
           players: tournamentPlayers,
@@ -717,6 +769,7 @@
         db.collection('public_tournament').doc('local_ranking').onSnapshot(doc => {
           if (doc.exists) {
             const data = doc.data();
+            tournamentCode = data.code || '';
             tournamentHostUid = data.hostUid || null;
             tournamentHostName = data.hostName || '';
             tournamentPlayers = data.players || [];
@@ -742,8 +795,55 @@
       }
       tournamentHostUid = currentUser.uid;
       tournamentHostName = userProfile.displayName || currentUser.email.split('@')[0];
+      tournamentCode = 'GOAT-' + Math.floor(1000 + Math.random() * 9000);
       renderTournamentUI();
       saveTournamentCloud();
+      alert(`🎯 ¡Torneo creado! Comparte este código con tus jugadores: ${tournamentCode}`);
+    }
+
+    function copyTournamentCode() {
+      if (!tournamentCode) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(tournamentCode).then(() => alert(`Código ${tournamentCode} copiado.`));
+      } else {
+        prompt('Copia el código del torneo:', tournamentCode);
+      }
+    }
+
+    function joinTournamentByCode() {
+      const codeInput = document.getElementById('join-tournament-code').value.trim().toUpperCase();
+      const deckVal = document.getElementById('join-tournament-deck').value.trim()
+        || document.getElementById('deck-name-input').value.trim() || 'Goat Control';
+
+      if (!currentUser) {
+        alert('Inicia sesión en la pestaña Cuenta para unirte al torneo.');
+        switchTab('account');
+        return;
+      }
+      if (!tournamentCode) {
+        alert('No hay ningún torneo activo creado por un anfitrión en este momento.');
+        return;
+      }
+      if (!codeInput || codeInput !== tournamentCode.toUpperCase()) {
+        alert(`Código incorrecto. Pídele al anfitrión (${tournamentHostName || 'organizador'}) el código correcto.`);
+        return;
+      }
+      if (tournamentPlayers.some(p => p.uid === currentUser.uid)) {
+        alert('Ya estás dentro de este torneo.');
+        return;
+      }
+      const displayName = userProfile.displayName || currentUser.email.split('@')[0];
+      tournamentPlayers.push({
+        id: 'p_' + Date.now(), uid: currentUser.uid, name: displayName, deck: deckVal,
+        banner: userProfile.banner || 'kuriboh',
+        customBannerUrl: userProfile.customBannerUrl || '',
+        wins: 0, losses: 0, draws: 0, points: 0, gameDiff: 0
+      });
+      document.getElementById('join-tournament-code').value = '';
+      document.getElementById('join-tournament-deck').value = '';
+      renderTournamentUI();
+      saveTournamentCloud();
+      alert(`✅ ¡Te uniste al torneo de ${tournamentHostName}!`);
     }
 
     function registerCurrentUserToTournament() {
@@ -759,7 +859,9 @@
 
       tournamentPlayers.push({
         id: 'p_' + Date.now(), uid: currentUser.uid, name: displayName, deck,
-        banner: userProfile.banner || 'kuriboh', wins: 0, losses: 0, draws: 0, points: 0, gameDiff: 0
+        banner: userProfile.banner || 'kuriboh',
+        customBannerUrl: userProfile.customBannerUrl || '',
+        wins: 0, losses: 0, draws: 0, points: 0, gameDiff: 0
       });
       deckInput.value = '';
       renderTournamentUI();
@@ -772,7 +874,7 @@
       if (!name) return;
       if (tournamentPlayers.some(p => p.name.toLowerCase() === name.toLowerCase())) { alert('Ese duelista ya está inscrito.'); return; }
       tournamentPlayers.push({
-        id: 'g_' + Date.now(), uid: null, name, deck: 'Invitado', banner: 'kuriboh',
+        id: 'g_' + Date.now(), uid: null, name, deck: 'Invitado', banner: 'kuriboh', customBannerUrl: '',
         wins: 0, losses: 0, draws: 0, points: 0, gameDiff: 0
       });
       nameInput.value = '';
@@ -780,7 +882,6 @@
       saveTournamentCloud();
     }
 
-    // Generador de Rondas Suizas
     function generateSwissRound() {
       if (tournamentPlayers.length < 2) { alert('Necesitas al menos 2 jugadores para generar emparejamientos.'); return; }
       const sorted = [...tournamentPlayers].sort((a, b) => b.points - a.points || (b.gameDiff || 0) - (a.gameDiff || 0) || Math.random() - 0.5);
@@ -857,7 +958,6 @@
       const isHost = currentUser && currentUser.uid === tournamentHostUid;
       const isPlayerB = currentUser && match.playerBUid && currentUser.uid === match.playerBUid;
 
-      // Seguridad: si el oponente tiene cuenta y hay anfitrión, validar identidad
       if (match.playerBUid && tournamentHostUid && !isHost && !isPlayerB) {
         alert(`Solo ${match.playerBName} (con su cuenta) o el anfitrión pueden confirmar este match.`);
         return;
@@ -909,8 +1009,9 @@
       tournamentHistory.unshift({
         id: 't_' + Date.now(), title: title.trim() || defaultTitle, date: today,
         winnerName: champ.name, winnerUid: champ.uid || null, winnerDeck: champ.deck,
-        winnerBanner: champ.banner || 'kuriboh', points: champ.points,
-        playerCount: tournamentPlayers.length, decklist: publicDeckText
+        winnerBanner: champ.banner || 'kuriboh',
+        winnerCustomBannerUrl: champ.customBannerUrl || '',
+        points: champ.points, playerCount: tournamentPlayers.length, decklist: publicDeckText
       });
 
       if (champ.uid && db) {
@@ -932,6 +1033,7 @@
       playedPairs = [];
       tournamentHostUid = null;
       tournamentHostName = '';
+      tournamentCode = '';
       renderTournamentUI();
       renderChampionsUI();
       saveTournamentCloud();
@@ -946,6 +1048,7 @@
       playedPairs = [];
       tournamentHostUid = null;
       tournamentHostName = '';
+      tournamentCode = '';
       renderTournamentUI();
       saveTournamentCloud();
     }
@@ -962,11 +1065,15 @@
 
       const hostStatus = document.getElementById('host-status-text');
       const hostControls = document.getElementById('host-controls');
+      const codeBadge = document.getElementById('tournament-code-badge');
+      const codeDisplay = document.getElementById('tournament-code-display');
       const isHost = currentUser && tournamentHostUid === currentUser.uid;
       hostStatus.textContent = !tournamentHostUid
         ? 'Sin anfitrión asignado. El que cree el torneo será el único que pueda dar el punto de ganador.'
         : `Anfitrión actual: ${tournamentHostName}` + (isHost ? ' (Tú)' : '');
       hostControls.classList.toggle('hidden', !isHost);
+      codeBadge.classList.toggle('hidden', !tournamentCode);
+      codeDisplay.textContent = tournamentCode || '—';
 
       const pairingsBox = document.getElementById('pairings-box');
       if (!currentPairings.length) {
@@ -1020,7 +1127,7 @@
           <tr class="hover:bg-slate-800/50 transition">
             <td class="px-3 py-2 font-bold">${medal}</td>
             <td class="px-3 py-2 font-semibold text-white flex items-center gap-2">
-              <img src="${getBannerImg(p.banner)}" class="w-7 h-7 rounded object-cover border ${isParrot ? 'border-amber-400' : 'border-slate-700'}" alt="" />
+              <img src="${getBannerImg(p.banner, p.customBannerUrl)}" class="w-7 h-7 rounded object-cover border ${isParrot ? 'border-amber-400' : 'border-slate-700'}" alt="" />
               <span>${p.name}</span>
               ${isParrot ? '<span class="text-[9px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.5 rounded">COUTORREAAAAA!!!</span>' : ''}
             </td>
@@ -1058,14 +1165,14 @@
 
       const latest = tournamentHistory[0];
       banner.classList.remove('hidden');
-      document.getElementById('last-champ-bg').style.backgroundImage = `url('${getBannerImg(latest.winnerBanner)}')`;
+      document.getElementById('last-champ-bg').style.backgroundImage = `url('${getBannerImg(latest.winnerBanner, latest.winnerCustomBannerUrl)}')`;
       document.getElementById('last-champ-name').textContent = `${latest.winnerName} — ${latest.title}` + (latest.winnerBanner === 'parrot_coutorrea' ? ' (COUTORREAAAAA!!!)' : '');
       document.getElementById('last-champ-meta').textContent = `Mazo: ${latest.winnerDeck} • ${latest.date} • ${latest.playerCount || 4} duelistas`;
 
       const counts = {};
       tournamentHistory.forEach(t => {
         const key = (t.winnerUid || t.winnerName).trim().toLowerCase();
-        if (!counts[key]) counts[key] = { name: t.winnerName, titles: 0, lastDeck: t.winnerDeck, banner: t.winnerBanner };
+        if (!counts[key]) counts[key] = { name: t.winnerName, titles: 0, lastDeck: t.winnerDeck, banner: t.winnerBanner, customBannerUrl: t.winnerCustomBannerUrl };
         counts[key].titles++;
       });
 
@@ -1076,7 +1183,7 @@
           <tr class="hover:bg-slate-800/50 transition">
             <td class="px-3 py-2 font-bold">${medal}</td>
             <td class="px-3 py-2 font-semibold text-white flex items-center gap-2">
-              <img src="${getBannerImg(c.banner)}" class="w-8 h-8 rounded object-cover border border-amber-500/40" alt="" />
+              <img src="${getBannerImg(c.banner, c.customBannerUrl)}" class="w-8 h-8 rounded object-cover border border-amber-500/40" alt="" />
               <span>${c.name}</span>
             </td>
             <td class="px-3 py-2 text-center font-bold text-amber-400">${c.titles} 🏆</td>
@@ -1087,7 +1194,7 @@
 
       pastList.innerHTML = tournamentHistory.map((t, idx) => `
         <div class="relative overflow-hidden flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg px-4 py-3">
-          <div class="absolute inset-0 bg-cover bg-center opacity-15" style="background-image:url('${getBannerImg(t.winnerBanner)}')"></div>
+          <div class="absolute inset-0 bg-cover bg-center opacity-15" style="background-image:url('${getBannerImg(t.winnerBanner, t.winnerCustomBannerUrl)}')"></div>
           <div class="relative z-10">
             <p class="font-semibold text-white">${t.title}</p>
             <p class="text-xs text-slate-300">${t.date} • ${t.playerCount || 4} jugadores</p>
@@ -1141,7 +1248,9 @@
         friends.push({
           uid: friendDoc.id, email: fData.email,
           name: fData.displayName || fData.email.split('@')[0],
-          banner: fData.banner || 'kuriboh', titles: fData.titles || 0
+          banner: fData.banner || 'kuriboh',
+          customBannerUrl: fData.customBannerUrl || '',
+          titles: fData.titles || 0
         });
         userProfile.friends = friends;
         await db.collection('users').doc(currentUser.uid).set({ friends }, { merge: true });
@@ -1174,7 +1283,7 @@
       }
       list.innerHTML = friends.map(f => `
         <div class="relative overflow-hidden rounded-xl border border-slate-700 bg-slate-950 p-3 flex flex-col justify-between gap-3">
-          <div class="absolute inset-0 bg-cover bg-center opacity-20" style="background-image:url('${getBannerImg(f.banner)}')"></div>
+          <div class="absolute inset-0 bg-cover bg-center opacity-20" style="background-image:url('${getBannerImg(f.banner, f.customBannerUrl)}')"></div>
           <div class="relative z-10 flex items-center justify-between gap-2">
             <div>
               <p class="font-bold text-white text-sm">${f.name}</p>
@@ -1190,17 +1299,64 @@
     }
 
     // ==============================
-    // 5. PERFIL, BANNERS Y AUTENTICACIÓN
+    // 5. PERFIL, BANNERS (EXCLUSIVOS + PERSONALIZADO) Y AUTENTICACIÓN
     // ==============================
+    function applyCustomBannerUrl() {
+      const url = document.getElementById('custom-banner-url').value.trim();
+      if (!url || (!url.startsWith('http://') && !url.startsWith('https://'))) {
+        alert('Ingresa un enlace válido que empiece con https://');
+        return;
+      }
+      userProfile.customBannerUrl = url;
+      userProfile.banner = 'custom';
+      renderProfileUI();
+      saveProfile();
+    }
+
+    function uploadCustomBannerFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          // Comprimir a máx 800px ancho para no saturar Firestore
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          userProfile.customBannerUrl = dataUrl;
+          userProfile.banner = 'custom';
+          renderProfileUI();
+          saveProfile();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomBanner() {
+      userProfile.customBannerUrl = '';
+      if (userProfile.banner === 'custom') userProfile.banner = 'kuriboh';
+      document.getElementById('custom-banner-url').value = '';
+      renderProfileUI();
+      saveProfile();
+    }
+
     function renderProfileUI() {
       const displayName = userProfile.displayName || (currentUser ? currentUser.email.split('@')[0] : 'Duelista');
+      const activeImg = getBannerImg(userProfile.banner, userProfile.customBannerUrl);
       document.getElementById('profile-name-preview').textContent = displayName;
       document.getElementById('profile-display-name').value = userProfile.displayName || '';
       document.getElementById('profile-titles-count').textContent = userProfile.titles || 0;
-      document.getElementById('profile-banner-preview').style.backgroundImage = `url('${getBannerImg(userProfile.banner)}')`;
+      document.getElementById('profile-banner-preview').style.backgroundImage = `url('${activeImg}')`;
       document.getElementById('profile-banner-tag').classList.toggle('hidden', userProfile.banner !== 'parrot_coutorrea');
       document.getElementById('duel-my-name').textContent = displayName;
-      document.getElementById('duel-my-bg').style.backgroundImage = `url('${getBannerImg(userProfile.banner)}')`;
+      document.getElementById('duel-my-bg').style.backgroundImage = `url('${activeImg}')`;
 
       const grid = document.getElementById('banners-grid');
       grid.innerHTML = BANNERS.map(b => {
@@ -1240,8 +1396,11 @@
       renderProfileUI();
       try {
         await db.collection('users').doc(currentUser.uid).set({
-          email: currentUser.email, displayName: userProfile.displayName,
-          banner: userProfile.banner, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          email: currentUser.email,
+          displayName: userProfile.displayName,
+          banner: userProfile.banner,
+          customBannerUrl: userProfile.customBannerUrl || '',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
       } catch (err) { console.error('Error guardando perfil:', err); }
     }
@@ -1304,6 +1463,7 @@
           stats = data.stats || { wins: 0, losses: 0 };
           userProfile.displayName = data.displayName || '';
           userProfile.banner = data.banner || 'kuriboh';
+          userProfile.customBannerUrl = data.customBannerUrl || '';
           userProfile.titles = data.titles || 0;
           userProfile.friends = data.friends || [];
           if (data.deckName) document.getElementById('deck-name-input').value = data.deckName;
@@ -1345,7 +1505,7 @@
     }
 
     // ==============================
-    // 6. BUSCADOR SOLO GOAT + BANLIST + EXPORTAR
+    // 6. BUSCADOR SOLO GOAT + BANLIST + IMPORT/EXPORT .YDK
     // ==============================
     async function searchCards() {
       const query = document.getElementById('card-search-input').value.trim();
@@ -1371,7 +1531,7 @@
           const div = document.createElement('div');
           div.className = 'relative bg-slate-950 border border-slate-800 rounded-lg p-2 flex flex-col items-center text-center hover:border-amber-400 transition cursor-pointer';
           div.innerHTML = `${badge}<img src="${img}" alt="${card.name}" class="w-full rounded mb-1.5" loading="lazy" /><p class="text-xs font-medium line-clamp-2 mb-1">${card.name}</p><button class="mt-auto text-[11px] bg-amber-500 text-slate-950 font-semibold px-2 py-0.5 rounded w-full">+ Agregar</button>`;
-          div.onclick = () => addCardToDeck({ name: card.name, img, isFusion });
+          div.onclick = () => addCardToDeck({ id: card.id, name: card.name, img, isFusion });
           resultsDiv.appendChild(div);
         });
       } catch (err) {
@@ -1431,6 +1591,94 @@
       renderDeckSection('fusion-list', fusionDeck, 'fusion', 'Tu Fusion Deck está vacío.');
     }
 
+    // Exportar .ydk compatible con DuelingBook / EDOPro
+    async function exportYDKFile() {
+      const status = document.getElementById('ydk-status');
+      status.textContent = 'Generando archivo .ydk...';
+      const resolveId = async (c) => {
+        if (c.id) return c.id;
+        try {
+          const r = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?name=${encodeURIComponent(c.name)}`);
+          const d = await r.json();
+          if (d.data?.[0]?.id) { c.id = d.data[0].id; return c.id; }
+        } catch (e) {}
+        return null;
+      };
+
+      const mainIds = (await Promise.all(myDeck.map(resolveId))).filter(Boolean);
+      const extraIds = (await Promise.all(fusionDeck.map(resolveId))).filter(Boolean);
+      const sideIds = (await Promise.all(sideDeck.map(resolveId))).filter(Boolean);
+
+      const ydk = [
+        '#created by GOAT Stats',
+        '#main',
+        ...mainIds,
+        '#extra',
+        ...extraIds,
+        '!side',
+        ...sideIds
+      ].join('\n');
+
+      const deckName = (document.getElementById('deck-name-input').value.trim() || 'goat_deck').replace(/[^a-z0-9_-]/gi, '_');
+      const blob = new Blob([ydk], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${deckName}.ydk`;
+      a.click();
+      status.textContent = `✓ Archivo ${deckName}.ydk descargado (listo para DuelingBook / EDOPro).`;
+    }
+
+    // Importar .ydk desde DuelingBook / EDOPro
+    async function importYDKFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const status = document.getElementById('ydk-status');
+      status.textContent = 'Leyendo archivo .ydk...';
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+      let section = 'main';
+      const mainIds = [], extraIds = [], sideIds = [];
+      lines.forEach(line => {
+        if (line.startsWith('#main')) { section = 'main'; return; }
+        if (line.startsWith('#extra')) { section = 'extra'; return; }
+        if (line.startsWith('!side')) { section = 'side'; return; }
+        if (/^\d+$/.test(line)) {
+          if (section === 'main') mainIds.push(line);
+          else if (section === 'extra') extraIds.push(line);
+          else sideIds.push(line);
+        }
+      });
+
+      const uniqueIds = [...new Set([...mainIds, ...extraIds, ...sideIds])];
+      if (!uniqueIds.length) { status.textContent = 'No se encontraron IDs de cartas válidos en el archivo.'; return; }
+
+      try {
+        const res = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?id=${uniqueIds.join(',')}`);
+        const data = await res.json();
+        const cardMap = {};
+        (data.data || []).forEach(c => {
+          cardMap[String(c.id)] = {
+            id: c.id,
+            name: c.name,
+            img: c.card_images?.[0]?.image_url_small || '',
+            isFusion: (c.type || '').toLowerCase().includes('fusion')
+          };
+        });
+
+        myDeck = mainIds.map(id => cardMap[id]).filter(Boolean);
+        fusionDeck = extraIds.map(id => cardMap[id]).filter(Boolean);
+        sideDeck = sideIds.map(id => cardMap[id]).filter(Boolean);
+        document.getElementById('deck-name-input').value = file.name.replace(/\.ydk$/i, '');
+        renderDeck();
+        await saveCloudData();
+        status.textContent = `✓ ¡Mazo importado! (${myDeck.length} Main, ${sideDeck.length} Side, ${fusionDeck.length} Fusion)`;
+      } catch (err) {
+        status.textContent = 'Error al consultar las cartas del .ydk: ' + err.message;
+      }
+      event.target.value = '';
+    }
+
     function countCardsText(arr) {
       const counts = {};
       arr.forEach(c => { counts[c.name] = (counts[c.name] || 0) + 1; });
@@ -1449,7 +1697,7 @@
     function exportDeckText() {
       const txt = formatDeckAsText();
       if (navigator.clipboard) {
-        navigator.clipboard.writeText(txt).then(() => alert('¡Lista copiada al portapapeles! Ya puedes pegarla en WhatsApp o DuelingBook.'));
+        navigator.clipboard.writeText(txt).then(() => alert('¡Lista copiada al portapapeles!'));
       } else {
         prompt('Copia tu lista de mazo:', txt);
       }
@@ -1495,7 +1743,12 @@
     function sendMyIdentity() {
       if (conn && conn.open) {
         const myName = userProfile.displayName || (currentUser ? currentUser.email.split('@')[0] : 'Duelista');
-        conn.send({ type: 'profile', name: myName, banner: userProfile.banner || 'kuriboh' });
+        conn.send({
+          type: 'profile',
+          name: myName,
+          banner: userProfile.banner || 'kuriboh',
+          customBannerUrl: userProfile.customBannerUrl || ''
+        });
       }
     }
 
@@ -1538,7 +1791,7 @@
       conn.on('data', data => {
         if (data.type === 'profile') {
           document.getElementById('duel-opp-name').textContent = data.name;
-          document.getElementById('duel-opp-bg').style.backgroundImage = `url('${getBannerImg(data.banner)}')`;
+          document.getElementById('duel-opp-bg').style.backgroundImage = `url('${getBannerImg(data.banner, data.customBannerUrl)}')`;
         } else if (data.type === 'lp') {
           oppLP = data.value;
           document.getElementById('opp-lp').textContent = oppLP;
@@ -1609,7 +1862,6 @@
       box.scrollTop = box.scrollHeight;
     }
 
-    // Auto-conectar si vienen de un enlace ?sala=goat-1234
     const urlParams = new URLSearchParams(window.location.search);
     const roomParam = urlParams.get('sala');
     if (roomParam) {
@@ -1617,7 +1869,6 @@
       document.getElementById('join-peer-id').value = roomParam;
     }
 
-    // Inicializar
     loadLocalData();
     listenTournamentCloud();
     updateLPBars();
