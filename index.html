@@ -104,14 +104,19 @@
           <button onclick="registerCurrentUserToTournament()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-lg text-sm">+ Inscribirme</button>
         </div>
         <div class="flex flex-wrap gap-2">
-          <input id="guest-name-input" type="text" placeholder="Invitado sin cuenta..." class="flex-1 min-w-[160px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
+          <input id="guest-name-input" type="text" placeholder="Nombre del invitado (sin cuenta)..." class="flex-1 min-w-[160px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
+          <input id="guest-deck-input" type="text" placeholder="Mazo (opcional)" class="w-40 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
           <button onclick="registerGuestPlayer()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs">+ Invitado</button>
         </div>
+        <div id="registered-players-list" class="pt-3 border-t border-slate-800 flex flex-wrap gap-2 text-xs"></div>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-amber-400">2. Rondas Suizas</h2>
+          <div>
+            <h2 class="text-base font-bold text-amber-400">2. Rondas Suizas</h2>
+            <p id="swiss-meta-text" class="text-[11px] text-slate-400">BYE automático: +3 pts directos sin botón manual.</p>
+          </div>
           <div class="flex gap-2">
             <button onclick="generateSwissRound()" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-3 py-1.5 rounded-lg text-xs">🔀 Siguiente Ronda</button>
             <button onclick="clearPairings()" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg text-xs">Limpiar</button>
@@ -128,6 +133,8 @@
           <select id="match-score" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm">
             <option value="2-0">Gana A (2 - 0)</option>
             <option value="2-1">Gana A (2 - 1)</option>
+            <option value="0-2">Gana B (2 - 0)</option>
+            <option value="1-2">Gana B (2 - 1)</option>
             <option value="1-1">Empate (1 - 1)</option>
           </select>
         </div>
@@ -162,7 +169,7 @@
       </div>
     </section>
 
-    <!-- SALÓN DE CAMPEONES (RANKING DE CAMPEONATOS) -->
+    <!-- SALÓN DE CAMPEONES -->
     <section id="section-hall" class="hidden space-y-5">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
         <h2 class="text-lg font-bold text-amber-400 mb-3">👑 Ranking de Campeones (1 Punto por Torneo Ganado)</h2>
@@ -953,16 +960,72 @@
 
     function claimTournamentHost() { if (!isUserAdmin()) return; tournamentCode = 'GOAT-' + Math.floor(1000+Math.random()*9000); tournamentHostUid = currentUser.uid; tournamentHostName = userProfile.displayName || currentUser.email.split('@')[0]; tournamentPlayers = []; pendingMatches = []; currentPairings = []; playedPairs = []; activeTournamentCode = tournamentCode; safeSetItem('goat_active_tournament_code', tournamentCode); subscribeRoom(tournamentCode); saveTournamentCloud(); renderTournamentUI(); alert(`Torneo creado: ${tournamentCode}`); }
     function copyTournamentCode() { navigator.clipboard?.writeText(tournamentCode); }
-    async function joinTournamentByCode() { const code = ($('join-tournament-code')?.value || '').trim().toUpperCase(); if (!code || !db || !currentUser) return; const doc = await db.collection('tournaments').doc(code).get(); if (!doc.exists) { alert('Sala no existe.'); return; } subscribeRoom(code); const players = doc.data().players || []; if (!players.some(p=>p.uid===currentUser.uid)) { players.push({ id:'p_'+Date.now(), uid:currentUser.uid, name:userProfile.displayName||currentUser.email.split('@')[0], deck:$('join-tournament-deck')?.value||'Goat', pin:userProfile.pin||'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); await db.collection('tournaments').doc(code).update({ players }); } }
-    function subscribeRoom(code) { if (activeTournamentUnsubscribe) activeTournamentUnsubscribe(); activeTournamentUnsubscribe = db.collection('tournaments').doc(code).onSnapshot(doc => { if (!doc.exists) return; const d = doc.data(); tournamentCode=d.code; tournamentHostUid=d.hostUid; tournamentHostName=d.hostName; tournamentPlayers=d.players||[]; pendingMatches=d.pendingMatches||[]; currentPairings=d.pairings||[]; playedPairs=d.playedPairs||[]; renderTournamentUI(); }); }
+    async function joinTournamentByCode() { const code = ($('join-tournament-code')?.value || '').trim().toUpperCase(); if (!code || !db) return; const doc = await db.collection('tournaments').doc(code).get(); if (!doc.exists) { alert('Sala no existe.'); return; } subscribeRoom(code); const players = doc.data().players || []; if (currentUser && !players.some(p=>p.uid===currentUser.uid)) { players.push({ id:'p_'+Date.now(), uid:currentUser.uid, name:userProfile.displayName||currentUser.email.split('@')[0], deck:$('join-tournament-deck')?.value||'Goat', pin:userProfile.pin||'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); await db.collection('tournaments').doc(code).update({ players }); } }
+    function subscribeRoom(code) { if (!db) return; if (activeTournamentUnsubscribe) activeTournamentUnsubscribe(); activeTournamentUnsubscribe = db.collection('tournaments').doc(code).onSnapshot(doc => { if (!doc.exists) return; const d = doc.data(); tournamentCode=d.code; tournamentHostUid=d.hostUid; tournamentHostName=d.hostName; tournamentPlayers=d.players||[]; pendingMatches=d.pendingMatches||[]; currentPairings=d.pairings||[]; playedPairs=d.playedPairs||[]; renderTournamentUI(); }); }
     async function saveTournamentCloud() { if (!db) return; if (tournamentCode) await db.collection('tournaments').doc(tournamentCode).set({ code:tournamentCode, hostUid:tournamentHostUid, hostName:tournamentHostName, players:tournamentPlayers, pendingMatches, pairings:currentPairings, playedPairs }, { merge:true }); await db.collection('public_tournament').doc('champions_hall').set({ history:tournamentHistory }, { merge:true }); }
     function registerCurrentUserToTournament() { if (!currentUser || !tournamentCode || tournamentPlayers.some(p=>p.uid===currentUser.uid)) return; tournamentPlayers.push({ id:'p_'+Date.now(), uid:currentUser.uid, name:userProfile.displayName||currentUser.email.split('@')[0], deck:$('player-deck-input')?.value||'Goat', pin:userProfile.pin||'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); renderTournamentUI(); saveTournamentCloud(); }
-    function registerGuestPlayer() { const n = ($('guest-name-input')?.value || '').trim(); if (!n || !tournamentCode) return; tournamentPlayers.push({ id:'g_'+Date.now(), name:n, deck:'Invitado', pin:'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); if ($('guest-name-input')) $('guest-name-input').value=''; renderTournamentUI(); saveTournamentCloud(); }
-    function generateSwissRound() { const s=[...tournamentPlayers].sort((a,b)=>b.points-a.points); currentPairings=[]; for(let i=0;i<s.length;i+=2) currentPairings.push(s[i+1]?{p1Id:s[i].id,p1Name:s[i].name,p2Name:s[i+1].name,isBye:false}:{p1Id:s[i].id,p1Name:s[i].name,isBye:true}); renderTournamentUI(); saveTournamentCloud(); }
-    function applyBye(id) { const p=tournamentPlayers.find(x=>x.id===id); if(p){p.wins++;p.points+=3;} renderTournamentUI(); saveTournamentCloud(); }
+    function registerGuestPlayer() {
+      const n = ($('guest-name-input')?.value || '').trim();
+      const deck = ($('guest-deck-input')?.value || '').trim() || 'Invitado';
+      if (!n) { alert('Escribe el nombre del invitado.'); return; }
+      if (!tournamentCode) { alert('No hay una sala de torneo activa.'); return; }
+      tournamentPlayers.push({ id:'g_'+Date.now(), name:n, deck, pin:'', wins:0, losses:0, draws:0, points:0, gameDiff:0 });
+      if ($('guest-name-input')) $('guest-name-input').value='';
+      if ($('guest-deck-input')) $('guest-deck-input').value='';
+      renderTournamentUI(); saveTournamentCloud();
+    }
+    function removeTournamentPlayer(id) {
+      if (!isUserAdmin()) return;
+      tournamentPlayers = tournamentPlayers.filter(p => p.id !== id);
+      currentPairings = [];
+      pendingMatches = pendingMatches.filter(m => m.playerAId !== id && m.playerBId !== id);
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+    function generateSwissRound() {
+      const n = tournamentPlayers.length;
+      if (n < 2) { alert('Necesitas al menos 2 jugadores.'); return; }
+      const totalRounds = Math.ceil(Math.log2(n));
+      const s = [...tournamentPlayers].sort((a,b)=>b.points-a.points||(b.gameDiff||0)-(a.gameDiff||0));
+      currentPairings = [];
+      let byeName = '';
+      for (let i = 0; i < s.length; i += 2) {
+        if (s[i+1]) {
+          currentPairings.push({ p1Id:s[i].id, p1Name:s[i].name, p2Name:s[i+1].name, isBye:false });
+        } else {
+          // BYE automático: +3 pts directos sin opción manual
+          s[i].wins = (s[i].wins || 0) + 1;
+          s[i].points = (s[i].points || 0) + 3;
+          byeName = s[i].name;
+          currentPairings.push({ p1Id:s[i].id, p1Name:s[i].name, isBye:true });
+        }
+      }
+      renderTournamentUI(); saveTournamentCloud();
+      alert(`🔀 Ronda generada (${n} jugadores → ${totalRounds} rondas suizas recomendadas)${byeName ? `\nBYE automático: ${byeName} (+3 pts)` : ''}.`);
+    }
     function clearPairings() { currentPairings=[]; renderTournamentUI(); saveTournamentCloud(); }
     function submitPendingMatch() { const a=tournamentPlayers.find(p=>p.id===$('match-player-a')?.value), b=tournamentPlayers.find(p=>p.id===$('match-player-b')?.value); if(!a||!b||a.id===b.id) return; pendingMatches.push({ id:'m_'+Date.now(), playerAId:a.id, playerAName:a.name, playerBId:b.id, playerBUid:b.uid||null, playerBName:b.name, score:$('match-score')?.value||'2-0' }); renderTournamentUI(); saveTournamentCloud(); }
-    function confirmMatch(id) { const m=pendingMatches.find(x=>x.id===id); if(!m) return; const a=tournamentPlayers.find(p=>p.id===m.playerAId), b=tournamentPlayers.find(p=>p.id===m.playerBId); if(m.score==='1-1'){a.draws++;b.draws++;a.points++;b.points++;}else{a.wins++;a.points+=3;b.losses++;a.gameDiff+=(m.score==='2-0'?2:1);b.gameDiff-=(m.score==='2-0'?2:1);} pendingMatches=pendingMatches.filter(x=>x.id!==id); renderTournamentUI(); saveTournamentCloud(); }
+    function cancelPendingMatch(id) { pendingMatches = pendingMatches.filter(x => x.id !== id); renderTournamentUI(); saveTournamentCloud(); }
+    function confirmMatch(id) {
+      const m = pendingMatches.find(x => x.id === id);
+      if (!m) return;
+      const a = tournamentPlayers.find(p => p.id === m.playerAId);
+      const b = tournamentPlayers.find(p => p.id === m.playerBId);
+      if (!a || !b) { cancelPendingMatch(id); return; }
+      if (m.score === '1-1') {
+        a.draws++; b.draws++; a.points++; b.points++;
+      } else if (m.score === '2-0' || m.score === '2-1') {
+        const diff = m.score === '2-0' ? 2 : 1;
+        a.wins++; a.points += 3; a.gameDiff = (a.gameDiff || 0) + diff;
+        b.losses++; b.gameDiff = (b.gameDiff || 0) - diff;
+      } else if (m.score === '0-2' || m.score === '1-2') {
+        const diff = m.score === '0-2' ? 2 : 1;
+        b.wins++; b.points += 3; b.gameDiff = (b.gameDiff || 0) + diff;
+        a.losses++; a.gameDiff = (a.gameDiff || 0) - diff;
+      }
+      pendingMatches = pendingMatches.filter(x => x.id !== id);
+      renderTournamentUI(); saveTournamentCloud();
+    }
 
     async function crownChampionAndFinish() {
       if (!isUserAdmin() || tournamentPlayers.length < 4) {
@@ -1057,18 +1120,45 @@
 
     function renderTournamentUI() {
       const isAdm = isUserAdmin();
+      const isHostAdmin = isAdm && currentUser?.uid === tournamentHostUid;
       $('btn-claim-host')?.classList.toggle('hidden', !isAdm);
-      $('host-controls')?.classList.toggle('hidden', !(isAdm && currentUser?.uid === tournamentHostUid));
+      $('host-controls')?.classList.toggle('hidden', !isHostAdmin);
       $('tournament-code-badge')?.classList.toggle('hidden', !tournamentCode);
       if ($('tournament-code-display')) $('tournament-code-display').textContent = tournamentCode || '—';
       if ($('host-status-text')) $('host-status-text').textContent = tournamentCode ? `Sala ${tournamentCode} • Anfitrión: ${tournamentHostName}` : 'Únete con código o crea una sala (Admin).';
       if ($('participant-count-badge')) $('participant-count-badge').textContent = `${tournamentPlayers.length} jugadores`;
+      if ($('swiss-meta-text')) {
+        const n = tournamentPlayers.length;
+        const rec = n >= 2 ? Math.ceil(Math.log2(n)) : 0;
+        $('swiss-meta-text').textContent = `BYE automático: +3 pts directos sin botón manual${rec ? ` • Rondas suizas recomendadas: ${rec}` : ''}.`;
+      }
+
+      if ($('registered-players-list')) {
+        $('registered-players-list').innerHTML = tournamentPlayers.length
+          ? tournamentPlayers.map(p => {
+              const tag = p.uid ? 'Cuenta' : 'Invitado';
+              const removeBtn = isHostAdmin
+                ? `<button onclick="removeTournamentPlayer('${p.id}')" class="ml-1 text-rose-400 hover:text-rose-300 font-bold" title="Quitar">✕</button>`
+                : '';
+              return `<span class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 flex items-center gap-1.5"><strong class="text-white">${p.name}</strong><span class="text-slate-400">(${p.deck || 'GOAT'})</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">${tag}</span>${removeBtn}</span>`;
+            }).join('')
+          : '<span class="text-slate-500">Aún no hay participantes registrados.</span>';
+      }
+
       const opts = tournamentPlayers.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
       if ($('match-player-a')) $('match-player-a').innerHTML = opts;
       if ($('match-player-b')) $('match-player-b').innerHTML = opts;
       if ($('winner-select')) $('winner-select').innerHTML = opts;
-      if ($('pairings-box')) $('pairings-box').innerHTML = currentPairings.map((c,i)=>c.isBye?`<div class="bg-slate-950 p-2 rounded flex justify-between">Mesa ${i+1}: ${c.p1Name} BYE <button onclick="applyBye('${c.p1Id}')" class="bg-amber-500 text-slate-950 px-2 rounded text-[10px]">+3</button></div>`:`<div class="bg-slate-950 p-2 rounded">Mesa ${i+1}: ${c.p1Name} vs ${c.p2Name}</div>`).join('');
-      if ($('pending-matches-box')) $('pending-matches-box').innerHTML = pendingMatches.map(m=>`<div class="bg-slate-950 p-2 rounded flex justify-between text-xs"><span>${m.playerAName} vs ${m.playerBName} (${m.score})</span><button onclick="confirmMatch('${m.id}')" class="bg-emerald-600 px-2 py-1 rounded">Confirmar</button></div>`).join('');
+      if ($('pairings-box')) $('pairings-box').innerHTML = currentPairings.map((c,i)=>c.isBye?`<div class="bg-slate-950 border border-amber-500/40 p-2 rounded flex justify-between"><span>Mesa ${i+1}: ${c.p1Name} BYE</span><span class="text-amber-400 font-bold text-[10px]">+3 pts auto</span></div>`:`<div class="bg-slate-950 p-2 rounded">Mesa ${i+1}: ${c.p1Name} vs ${c.p2Name}</div>`).join('');
+      if ($('pending-matches-box')) {
+        $('pending-matches-box').innerHTML = pendingMatches.map(m => {
+          const label = m.score === '0-2' ? 'Gana B 2-0'
+            : m.score === '1-2' ? 'Gana B 2-1'
+            : m.score === '1-1' ? 'Empate 1-1'
+            : `Gana A ${m.score}`;
+          return `<div class="bg-slate-950 border border-slate-800 p-2 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs"><span><strong>${m.playerAName}</strong> vs <strong>${m.playerBName}</strong> <span class="text-amber-300">(${label})</span></span><div class="flex gap-1.5"><button onclick="confirmMatch('${m.id}')" class="bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1 rounded font-bold">✓ Confirmar</button><button onclick="cancelPendingMatch('${m.id}')" class="bg-rose-700 hover:bg-rose-600 px-2.5 py-1 rounded font-bold">✕ Cancelar</button></div></div>`;
+        }).join('');
+      }
       const sorted=[...tournamentPlayers].sort((a,b)=>b.points-a.points||(b.gameDiff||0)-(a.gameDiff||0));
       if ($('ranking-tbody')) {
         $('ranking-tbody').innerHTML = sorted.map((p,i)=>{
