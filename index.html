@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- PeerJS para Duelos Online P2P -->
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-  <!-- Firebase Compat SDK (ideal para un solo archivo HTML) -->
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -20,37 +20,354 @@
       <div class="flex items-center gap-2">
         <span class="text-2xl">🐐</span>
         <h1 class="text-xl font-bold text-amber-400 tracking-wide">GOAT Stats</h1>
+        <span id="global-sync-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">Local</span>
       </div>
 
-      <div class="flex flex-wrap gap-2">
-        <button onclick="switchTab('deck')" id="tab-deck" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-slate-950 transition">
-          Mazos
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="switchTab('tournament')" id="tab-tournament" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-slate-950 transition">
+          🏆 Torneo Local
+        </button>
+        <button onclick="switchTab('hall')" id="tab-hall" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+          👑 Campeones
         </button>
         <button onclick="switchTab('duel')" id="tab-duel" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-          Duelo Online
+          ⚔️ Duelo Online
+        </button>
+        <button onclick="switchTab('friends')" id="tab-friends" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+          👥 Amigos
+        </button>
+        <button onclick="switchTab('deck')" id="tab-deck" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
+          🃏 Mazos
         </button>
         <button onclick="switchTab('stats')" id="tab-stats" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-          Estadísticas
+          📊 Estadísticas
         </button>
         <button onclick="switchTab('account')" id="tab-account" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition">
-          Cuenta
+          👤 Cuenta
         </button>
       </div>
     </div>
   </nav>
 
-  <!-- Contenido principal -->
-  <main class="max-w-6xl mx-auto px-4 py-6">
+  <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
 
-    <!-- SECCIÓN: MAZOS -->
-    <section id="section-deck" class="space-y-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 class="text-lg font-bold text-amber-400">Buscador de Cartas GOAT</h2>
-          <span id="deck-sync-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400">Guardado local</span>
+    <!-- ===================================== -->
+    <!-- SECCIÓN: TORNEO PRESENCIAL Y RANKING  -->
+    <!-- ===================================== -->
+    <section id="section-tournament" class="space-y-6">
+
+      <!-- Banner del Último Campeón -->
+      <div id="last-champion-banner" class="hidden relative overflow-hidden border border-amber-500/60 rounded-xl p-5 flex flex-wrap items-center justify-between gap-3 bg-slate-900">
+        <div id="last-champ-bg" class="absolute inset-0 bg-cover bg-center opacity-30"></div>
+        <div class="relative z-10 flex items-center gap-3">
+          <span class="text-4xl">👑</span>
+          <div>
+            <p class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Campeón Vigente del Grupo</p>
+            <p id="last-champ-name" class="text-xl font-bold text-white drop-shadow">—</p>
+            <p id="last-champ-meta" class="text-xs text-slate-200 drop-shadow">—</p>
+          </div>
         </div>
+        <button onclick="switchTab('hall')" class="relative z-10 text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-3 py-1.5 rounded-lg transition">
+          Ver Historial de Campeones
+        </button>
+      </div>
+
+      <!-- Estado del Anfitrión / Crear Torneo -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-sm font-bold text-white">Estado del Torneo</p>
+          <p id="host-status-text" class="text-xs text-slate-400">No hay anfitrión asignado. Inicia sesión y pulsa "Crear Torneo" para dirigirlo.</p>
+        </div>
+        <button onclick="claimTournamentHost()" id="btn-claim-host" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-xs transition">
+          🎯 Crear Torneo (Ser Anfitrión)
+        </button>
+      </div>
+
+      <!-- Herramientas de mesa: Reloj, Moneda y Dados -->
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center">
+          <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Tiempo de Ronda</p>
+          <p id="round-timer" class="text-4xl font-mono font-bold text-amber-400 mb-3">40:00</p>
+          <div class="flex justify-center gap-2">
+            <button onclick="startTimer()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-lg text-xs font-semibold">Iniciar</button>
+            <button onclick="pauseTimer()" class="bg-amber-600 hover:bg-amber-500 text-white px-3 py-1 rounded-lg text-xs font-semibold">Pausa</button>
+            <button onclick="resetTimer()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1 rounded-lg text-xs font-semibold">40:00</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center flex flex-col justify-between">
+          <p class="text-xs uppercase tracking-wider text-slate-400">Moneda (Coin Toss)</p>
+          <p id="coin-result" class="text-3xl font-bold text-sky-400 my-2">🪙 —</p>
+          <button onclick="flipCoin()" class="w-full bg-sky-600 hover:bg-sky-500 text-white py-1.5 rounded-lg text-xs font-semibold transition">
+            Lanzar Moneda
+          </button>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 text-center flex flex-col justify-between">
+          <p class="text-xs uppercase tracking-wider text-slate-400">Dado (D6)</p>
+          <p id="dice-result" class="text-3xl font-bold text-emerald-400 my-2">🎲 —</p>
+          <button onclick="rollDice()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-1.5 rounded-lg text-xs font-semibold transition">
+            Tirar Dado
+          </button>
+        </div>
+      </div>
+
+      <!-- Registro de Jugadores al Torneo -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-amber-400">1. Registrarse al Torneo Presencial</h2>
+          <span id="participant-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300">0 jugadores (mín. 4 para punto oficial)</span>
+        </div>
+        <p class="text-xs text-slate-400">Inicia sesión en la pestaña <strong>Cuenta</strong> y pulsa <strong>"Inscribirme con mi Cuenta"</strong> para sumar torneos ganados y desbloquear el banner de <strong>Parrot Dragon</strong>.</p>
+        <div class="flex flex-wrap gap-2">
+          <input id="player-deck-input" type="text" placeholder="Tu mazo (ej. Goat Control, Chaos)" class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+          <button onclick="registerCurrentUserToTournament()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-lg text-sm transition">
+            + Inscribirme con mi Cuenta
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-800/80 flex flex-wrap gap-2">
+          <input id="guest-name-input" type="text" placeholder="O agregar invitado sin cuenta..." class="flex-1 min-w-[180px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-amber-400" />
+          <button onclick="registerGuestPlayer()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium transition">
+            + Invitado
+          </button>
+        </div>
+      </div>
+
+      <!-- Match Frente a Frente + Confirmación -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <h2 class="text-lg font-bold text-amber-400">2. Match Frente a Frente (Reportar y Confirmar)</h2>
+        <p class="text-xs text-slate-400">Selecciona a los dos duelistas, reporta el marcador (2-0, 2-1 o 1-1) y el oponente debe confirmarlo para que sume al ranking.</p>
+
+        <div class="grid md:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Jugador A (Ganador / Reporta)</label>
+            <select id="match-player-a" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Jugador B (Oponente)</label>
+            <select id="match-player-b" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Resultado</label>
+            <select id="match-score" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+              <option value="2-0">Gana Jugador A (2 - 0)</option>
+              <option value="2-1">Gana Jugador A (2 - 1)</option>
+              <option value="1-1">Empate (1 - 1)</option>
+            </select>
+          </div>
+        </div>
+
+        <button onclick="submitPendingMatch()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm transition">
+          Enviar Resultado para Confirmación
+        </button>
+
+        <div id="pending-matches-box" class="space-y-2 pt-2"></div>
+      </div>
+
+      <!-- Ranking Local del Torneo Actual -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-amber-400">🏆 Ranking del Torneo Actual</h2>
+          <div id="host-controls" class="hidden flex flex-wrap gap-2">
+            <select id="winner-select" class="bg-slate-950 border border-amber-500/60 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none"></select>
+            <button onclick="crownChampionAndFinish()" class="text-xs bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg transition">
+              👑 Finalizar Torneo y Dar Punto
+            </button>
+            <button onclick="resetTournamentData()" class="text-xs bg-rose-900/60 hover:bg-rose-800 text-rose-200 px-3 py-1.5 rounded-lg transition">
+              Limpiar Ronda
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase bg-slate-950 text-slate-400">
+              <tr>
+                <th class="px-3 py-2 rounded-tl-lg">#</th>
+                <th class="px-3 py-2">Duelista</th>
+                <th class="px-3 py-2">Mazo</th>
+                <th class="px-3 py-2 text-center">Pts</th>
+                <th class="px-3 py-2 text-center">G</th>
+                <th class="px-3 py-2 text-center">P</th>
+                <th class="px-3 py-2 text-center">E</th>
+                <th class="px-3 py-2 text-center rounded-tr-lg">Winrate</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-tbody" class="divide-y divide-slate-800">
+              <tr><td colspan="8" class="px-3 py-4 text-center text-slate-400">Aún no hay duelistas inscritos.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================== -->
+    <!-- SECCIÓN: SALÓN DE CAMPEONES (HISTÓRICO)-->
+    <!-- ===================================== -->
+    <section id="section-hall" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h2 class="text-lg font-bold text-amber-400 mb-1">👑 Tabla Histórica de Campeonatos</h2>
+        <p class="text-xs text-slate-400 mb-4">Solo cuentan torneos oficiales con 4 o más participantes cerrados por el anfitrión.</p>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-xs uppercase bg-slate-950 text-slate-400">
+              <tr>
+                <th class="px-3 py-2 rounded-tl-lg">#</th>
+                <th class="px-3 py-2">Duelista</th>
+                <th class="px-3 py-2 text-center">Torneos Ganados</th>
+                <th class="px-3 py-2 rounded-tr-lg">Último Mazo Campeón</th>
+              </tr>
+            </thead>
+            <tbody id="titles-tbody" class="divide-y divide-slate-800">
+              <tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Aún no hay torneos finalizados.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h2 class="text-lg font-bold text-white mb-3">📅 Historial de Torneos Pasados</h2>
+        <div id="past-tournaments-list" class="space-y-2 text-sm">
+          <p class="text-slate-400">Cuando finalicen un torneo, aparecerá aquí quién ganó cada semana.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- SECCIÓN: ARENA DE DUELO ONLINE P2P    -->
+    <!-- ===================================== -->
+    <section id="section-duel" class="hidden space-y-5">
+
+      <!-- Barra de conexión de Sala -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 grid md:grid-cols-2 gap-4">
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs text-slate-400 uppercase font-semibold">Crear Sala Privada</p>
+            <p class="text-sm text-slate-200">Código: <strong id="my-peer-id" class="text-amber-400 font-mono select-all">—</strong></p>
+          </div>
+          <button onclick="createDuelRoom()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs transition">
+            Generar Sala
+          </button>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 flex flex-wrap items-center gap-2">
+          <input id="join-peer-id" type="text" placeholder="Pega código (ej. goat-1234)" class="flex-1 min-w-[140px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:border-sky-400" />
+          <button onclick="joinDuelRoom()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs transition">
+            Conectar
+          </button>
+          <span id="p2p-status" class="w-full text-[11px] text-slate-400">Estado: Esperando conexión...</span>
+        </div>
+      </div>
+
+      <!-- Arena de Duelo Visual -->
+      <div class="bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border border-amber-500/30 rounded-2xl p-5 shadow-2xl space-y-5">
+
+        <div class="grid md:grid-cols-[1fr_auto_1fr] gap-4 items-center">
+          <!-- Tarjeta Jugador 1 (TÚ) -->
+          <div class="relative overflow-hidden rounded-xl border border-emerald-500/50 bg-slate-900 p-4">
+            <div id="duel-my-bg" class="absolute inset-0 bg-cover bg-center opacity-25"></div>
+            <div class="relative z-10 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <p id="duel-my-name" class="font-bold text-white text-base truncate drop-shadow">Tú</p>
+                <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-emerald-600/80 text-white font-bold">P1</span>
+              </div>
+              <p id="my-lp" class="text-5xl font-mono font-black text-emerald-400 tracking-tight drop-shadow">8000</p>
+              <!-- Barra de vida -->
+              <div class="w-full h-3 bg-slate-950/80 rounded-full overflow-hidden border border-slate-700">
+                <div id="my-lp-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <!-- Controles rápidos -->
+              <div class="grid grid-cols-3 gap-1.5 pt-1">
+                <button onclick="changeLP('me', -100)" class="py-1.5 bg-rose-700/90 hover:bg-rose-600 rounded-lg text-xs font-bold">-100</button>
+                <button onclick="changeLP('me', -500)" class="py-1.5 bg-rose-700/90 hover:bg-rose-600 rounded-lg text-xs font-bold">-500</button>
+                <button onclick="changeLP('me', -1000)" class="py-1.5 bg-rose-700/90 hover:bg-rose-600 rounded-lg text-xs font-bold">-1000</button>
+                <button onclick="halveLP('me')" class="py-1.5 bg-amber-600/90 hover:bg-amber-500 rounded-lg text-xs font-bold">÷ 2</button>
+                <button onclick="changeLP('me', 500)" class="py-1.5 bg-emerald-700/90 hover:bg-emerald-600 rounded-lg text-xs font-bold">+500</button>
+                <button onclick="changeLP('me', 1000)" class="py-1.5 bg-emerald-700/90 hover:bg-emerald-600 rounded-lg text-xs font-bold">+1000</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Centro VS + Utilidades -->
+          <div class="flex flex-col items-center justify-center gap-2 px-2">
+            <span class="text-2xl font-black text-amber-400 tracking-widest">VS</span>
+            <button onclick="duelFlipCoin()" class="w-full px-3 py-1.5 bg-sky-600/90 hover:bg-sky-500 rounded-lg text-xs font-bold whitespace-nowrap">🪙 Moneda</button>
+            <button onclick="duelRollDice()" class="w-full px-3 py-1.5 bg-purple-600/90 hover:bg-purple-500 rounded-lg text-xs font-bold whitespace-nowrap">🎲 Dado</button>
+            <button onclick="resetLP()" class="w-full px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-xs font-semibold whitespace-nowrap">↺ 8000 LP</button>
+          </div>
+
+          <!-- Tarjeta Jugador 2 (OPONENTE) -->
+          <div class="relative overflow-hidden rounded-xl border border-sky-500/50 bg-slate-900 p-4">
+            <div id="duel-opp-bg" class="absolute inset-0 bg-cover bg-center opacity-25"></div>
+            <div class="relative z-10 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <p id="duel-opp-name" class="font-bold text-white text-base truncate drop-shadow">Oponente</p>
+                <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-sky-600/80 text-white font-bold">P2</span>
+              </div>
+              <p id="opp-lp" class="text-5xl font-mono font-black text-sky-400 tracking-tight drop-shadow">8000</p>
+              <!-- Barra de vida -->
+              <div class="w-full h-3 bg-slate-950/80 rounded-full overflow-hidden border border-slate-700">
+                <div id="opp-lp-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <p class="text-[11px] text-slate-300 pt-1 text-center bg-slate-950/60 rounded-lg py-2">Sincronizado automáticamente en vivo</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Registro y Chat de Duelo -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+          <div id="duel-chat" class="h-36 overflow-y-auto text-xs space-y-1.5 mb-2.5 text-slate-200 pr-1">
+            <p class="text-slate-500">El chat y las acciones (moneda, dado, cambios de LP) aparecerán aquí...</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="chat-input" type="text" placeholder="Escribe un mensaje a tu oponente..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') sendChat()" />
+            <button onclick="sendChat()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm transition">Enviar</button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- SECCIÓN: AMIGOS                       -->
+    <!-- ===================================== -->
+    <section id="section-friends" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-amber-400">👥 Tus Amigos</h2>
+            <p class="text-xs text-slate-400">Agrega a tus compañeros por su correo o Código de Amigo para ver su banner y retarlos.</p>
+          </div>
+          <div id="my-friend-code-box" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs flex items-center gap-2">
+            <span class="text-slate-400">Tu correo:</span>
+            <strong id="my-friend-email" class="text-amber-400 select-all">Inicia sesión</strong>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <input id="add-friend-input" type="email" placeholder="Correo electrónico de tu amigo..." class="flex-1 min-w-[220px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') addFriend()" />
+          <button onclick="addFriend()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-lg text-sm transition">
+            + Agregar Amigo
+          </button>
+        </div>
+        <p id="friend-msg" class="text-xs min-h-[1rem]"></p>
+
+        <div id="friends-list" class="grid sm:grid-cols-2 md:grid-cols-3 gap-3 pt-2">
+          <p class="col-span-full text-slate-400 text-sm">Aún no has agregado amigos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- SECCIÓN: MAZOS                        -->
+    <!-- ===================================== -->
+    <section id="section-deck" class="hidden space-y-6">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h2 class="text-lg font-bold text-amber-400 mb-4">Buscador de Cartas GOAT</h2>
         <div class="flex gap-2 mb-4">
-          <input id="card-search-input" type="text" placeholder="Ej. Pot of Greed, BLS, Ring of Destruction..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') searchCards()" />
+          <input id="card-search-input" type="text" placeholder="Ej. Pot of Greed, BLS, Parrot Dragon..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') searchCards()" />
           <button onclick="searchCards()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm transition">
             Buscar
           </button>
@@ -81,70 +398,17 @@
       </div>
     </section>
 
-    <!-- SECCIÓN: DUELO ONLINE P2P -->
-    <section id="section-duel" class="hidden space-y-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <h2 class="text-lg font-bold text-amber-400 mb-2">Duelo Online (P2P con PeerJS)</h2>
-        <p class="text-sm text-slate-400 mb-4">Crea una sala y pásale el código a tu amigo, o únete a la sala de otro duelista.</p>
-
-        <div class="grid md:grid-cols-2 gap-4 mb-5">
-          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-3">
-            <h3 class="font-semibold text-white">Crear Sala Online</h3>
-            <button onclick="createDuelRoom()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold py-2 rounded-lg text-sm transition">
-              Generar Código de Sala
-            </button>
-            <p class="text-sm text-slate-300">Tu código: <strong id="my-peer-id" class="text-amber-400 select-all">—</strong></p>
-          </div>
-
-          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-3">
-            <h3 class="font-semibold text-white">Unirse a una Sala</h3>
-            <div class="flex gap-2">
-              <input id="join-peer-id" type="text" placeholder="Ej. goat-1234" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
-              <button onclick="joinDuelRoom()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm transition">
-                Conectar
-              </button>
-            </div>
-            <p id="p2p-status" class="text-xs text-slate-400">Estado: Desconectado</p>
-          </div>
-        </div>
-
-        <!-- Marcador de LP en vivo -->
-        <div class="grid sm:grid-cols-2 gap-4 mb-4">
-          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4 text-center">
-            <p class="text-xs text-slate-400 uppercase mb-1">Tus Puntos de Vida</p>
-            <p id="my-lp" class="text-4xl font-bold text-emerald-400 mb-3">8000</p>
-            <div class="flex justify-center gap-2">
-              <button onclick="changeLP('me', -100)" class="px-2.5 py-1 bg-rose-700 rounded text-xs font-bold">-100</button>
-              <button onclick="changeLP('me', -500)" class="px-2.5 py-1 bg-rose-700 rounded text-xs font-bold">-500</button>
-              <button onclick="changeLP('me', -1000)" class="px-2.5 py-1 bg-rose-700 rounded text-xs font-bold">-1000</button>
-              <button onclick="changeLP('me', 1000)" class="px-2.5 py-1 bg-emerald-700 rounded text-xs font-bold">+1000</button>
-            </div>
-          </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-lg p-4 text-center">
-            <p class="text-xs text-slate-400 uppercase mb-1">LP del Oponente</p>
-            <p id="opp-lp" class="text-4xl font-bold text-sky-400 mb-3">8000</p>
-            <button onclick="resetLP()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-xs font-medium">Reiniciar Duelo (8000)</button>
-          </div>
-        </div>
-
-        <!-- Chat rápido -->
-        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
-          <div id="duel-chat" class="h-32 overflow-y-auto text-xs space-y-1 mb-2 text-slate-300">
-            <p class="text-slate-500">El chat de duelo aparecerá aquí...</p>
-          </div>
-          <div class="flex gap-2">
-            <input id="chat-input" type="text" placeholder="Escribe un mensaje..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') sendChat()" />
-            <button onclick="sendChat()" class="bg-amber-500 text-slate-950 font-semibold px-3 py-1.5 rounded text-sm">Enviar</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECCIÓN: ESTADÍSTICAS -->
+    <!-- ===================================== -->
+    <!-- SECCIÓN: ESTADÍSTICAS PERSONALES      -->
+    <!-- ===================================== -->
     <section id="section-stats" class="hidden space-y-6">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <h2 class="text-lg font-bold text-amber-400 mb-4">Tus Estadísticas de Duelo</h2>
-        <div class="grid grid-cols-3 gap-4 mb-6 text-center">
+        <h2 class="text-lg font-bold text-amber-400 mb-4">Tus Estadísticas Personales</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 text-center">
+          <div class="bg-slate-950 border border-amber-500/40 rounded-lg p-4">
+            <p class="text-xs text-amber-400">Torneos Ganados</p>
+            <p id="stat-titles" class="text-3xl font-bold text-amber-400">0</p>
+          </div>
           <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
             <p class="text-xs text-slate-400">Victorias</p>
             <p id="stat-wins" class="text-3xl font-bold text-emerald-400">0</p>
@@ -155,7 +419,7 @@
           </div>
           <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
             <p class="text-xs text-slate-400">Winrate</p>
-            <p id="stat-winrate" class="text-3xl font-bold text-amber-400">0%</p>
+            <p id="stat-winrate" class="text-3xl font-bold text-sky-400">0%</p>
           </div>
         </div>
 
@@ -173,11 +437,15 @@
       </div>
     </section>
 
-    <!-- SECCIÓN: CUENTA FIREBASE -->
+    <!-- ===================================== -->
+    <!-- SECCIÓN: CUENTA, APODO Y BANNERS      -->
+    <!-- ===================================== -->
     <section id="section-account" class="hidden space-y-6">
-      <div class="max-w-md mx-auto bg-slate-900 border border-slate-800 rounded-xl p-6">
-        <h2 class="text-lg font-bold text-amber-400 mb-2">Cuenta en la Nube</h2>
-        <p class="text-xs text-slate-400 mb-4">Inicia sesión para sincronizar tus mazos y estadísticas en cualquier dispositivo.</p>
+      <div class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5">
+        <div>
+          <h2 class="text-lg font-bold text-amber-400">Cuenta y Perfil de Duelista</h2>
+          <p class="text-xs text-slate-400">Personaliza tu nombre y desbloquea banners exclusivos de cartas de Yu-Gi-Oh! ganando torneos.</p>
+        </div>
 
         <div id="auth-logged-out" class="space-y-3">
           <input id="auth-email" type="email" placeholder="Correo electrónico" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
@@ -193,11 +461,34 @@
           <p id="auth-message" class="text-xs text-rose-400 min-h-[1rem]"></p>
         </div>
 
-        <div id="auth-logged-in" class="hidden space-y-4">
-          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
-            <p class="text-xs text-slate-400">Sesión iniciada como:</p>
-            <p id="user-email-display" class="text-sm font-semibold text-emerald-400 break-all"></p>
+        <div id="auth-logged-in" class="hidden space-y-5">
+          <!-- Vista previa del banner del usuario -->
+          <div class="relative overflow-hidden rounded-xl border border-amber-500/40 h-32 flex items-end p-4 bg-slate-950">
+            <div id="profile-banner-preview" class="absolute inset-0 bg-cover bg-center opacity-60"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
+            <div id="profile-banner-tag" class="hidden absolute top-3 right-3 bg-amber-400 text-slate-950 text-xs font-black px-2.5 py-1 rounded-full shadow-lg tracking-wider animate-pulse">
+              COUTORREAAAAA!!!
+            </div>
+            <div class="relative z-10">
+              <p id="profile-name-preview" class="text-xl font-bold text-white drop-shadow">Duelista</p>
+              <p class="text-xs text-amber-300 drop-shadow">Torneos ganados: <span id="profile-titles-count">0</span> 🏆 • <span id="user-email-display"></span></p>
+            </div>
           </div>
+
+          <!-- Cambiar nombre de duelista -->
+          <div class="flex gap-2">
+            <input id="profile-display-name" type="text" placeholder="Tu nombre o apodo de duelista..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+            <button onclick="saveProfile()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-lg text-sm transition">
+              Guardar Perfil
+            </button>
+          </div>
+
+          <!-- Selector de Banners Exclusivos -->
+          <div class="space-y-2">
+            <h3 class="text-sm font-bold text-white">Banners Exclusivos de Yu-Gi-Oh!</h3>
+            <div id="banners-grid" class="grid sm:grid-cols-2 gap-3"></div>
+          </div>
+
           <button onclick="logoutUser()" class="w-full bg-rose-600 hover:bg-rose-500 text-white font-semibold py-2 rounded-lg text-sm transition">
             Cerrar Sesión
           </button>
@@ -225,15 +516,69 @@
     const auth = firebase.auth();
     const db = firebase.firestore();
 
+    // Catálogo de banners exclusivos según torneos ganados
+    const BANNERS = [
+      {
+        id: 'kuriboh',
+        name: 'Kuriboh (Estándar)',
+        req: 0,
+        img: 'https://images.ygoprodeck.com/images/cards_cropped/40640057.jpg'
+      },
+      {
+        id: 'dark_magician',
+        name: 'Dark Magician (Estándar)',
+        req: 0,
+        img: 'https://images.ygoprodeck.com/images/cards_cropped/46986414.jpg'
+      },
+      {
+        id: 'pot_of_greed',
+        name: 'Pot of Greed (1+ Torneo)',
+        req: 1,
+        img: 'https://images.ygoprodeck.com/images/cards_cropped/55144522.jpg'
+      },
+      {
+        id: 'bls',
+        name: 'Black Luster Soldier (3+ Torneos)',
+        req: 3,
+        img: 'https://images.ygoprodeck.com/images/cards_cropped/72989439.jpg'
+      },
+      {
+        id: 'blue_eyes',
+        name: 'Blue-Eyes White Dragon (5+ Torneos)',
+        req: 5,
+        img: 'https://images.ygoprodeck.com/images/cards_cropped/89631139.jpg'
+      },
+      {
+        id: 'parrot_coutorrea',
+        name: 'Parrot Dragon — COUTORREAAAAA!!! (10+ Torneos)',
+        req: 10,
+        tag: 'COUTORREAAAAA!!!',
+        img: 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg'
+      }
+    ];
+
     let currentUser = null;
+    let userProfile = { displayName: '', banner: 'kuriboh', titles: 0, friends: [] };
     let myDeck = [];
     let stats = { wins: 0, losses: 0 };
+    let tournamentHostUid = null;
+    let tournamentHostName = '';
+    let tournamentPlayers = [];
+    let pendingMatches = [];
+    let tournamentHistory = [];
+
+    function getBannerObj(bannerId) {
+      return BANNERS.find(b => b.id === bannerId) || BANNERS[0];
+    }
+    function getBannerImg(bannerId) {
+      return getBannerObj(bannerId).img;
+    }
 
     // ==============================
     // 2. NAVEGACIÓN DE PESTAÑAS
     // ==============================
     function switchTab(tabName) {
-      const tabs = ['deck', 'duel', 'stats', 'account'];
+      const tabs = ['tournament', 'hall', 'duel', 'friends', 'deck', 'stats', 'account'];
       tabs.forEach(t => {
         document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tabName);
         const btn = document.getElementById(`tab-${t}`);
@@ -246,295 +591,87 @@
     }
 
     // ==============================
-    // 3. AUTENTICACIÓN Y FIRESTORE
+    // 3. HERRAMIENTAS DE MESA
     // ==============================
-    auth.onAuthStateChanged(async (user) => {
-      currentUser = user;
-      const loggedOutDiv = document.getElementById('auth-logged-out');
-      const loggedInDiv = document.getElementById('auth-logged-in');
-      const syncBadge = document.getElementById('deck-sync-badge');
+    let timerSeconds = 40 * 60;
+    let timerInterval = null;
+    function updateTimerDisplay() {
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      document.getElementById('round-timer').textContent =
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) { timerSeconds--; updateTimerDisplay(); }
+        else { pauseTimer(); alert('¡Tiempo de ronda terminado!'); }
+      }, 1000);
+    }
+    function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
+    function resetTimer() { pauseTimer(); timerSeconds = 40 * 60; updateTimerDisplay(); }
+    function flipCoin() { document.getElementById('coin-result').textContent = `🪙 ${Math.random() < 0.5 ? 'CARA' : 'CRUZ'}`; }
+    function rollDice() { document.getElementById('dice-result').textContent = `🎲 ${Math.floor(Math.random() * 6) + 1}`; }
 
-      if (user) {
-        loggedOutDiv.classList.add('hidden');
-        loggedInDiv.classList.remove('hidden');
-        document.getElementById('user-email-display').textContent = user.email;
-        syncBadge.textContent = 'Nube conectada';
-        syncBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700';
-        await loadCloudData();
-      } else {
-        loggedOutDiv.classList.remove('hidden');
-        loggedInDiv.classList.add('hidden');
-        syncBadge.textContent = 'Guardado local';
-        syncBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400';
-        loadLocalData();
-      }
-    });
-
-    async function registerUser() {
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const msg = document.getElementById('auth-message');
-      msg.textContent = '';
+    // ==============================
+    // 4. TORNEO PRESENCIAL Y ANFITRIÓN
+    // ==============================
+    async function saveTournamentCloud() {
+      localStorage.setItem('goat_tournament_players', JSON.stringify(tournamentPlayers));
+      localStorage.setItem('goat_pending_matches', JSON.stringify(pendingMatches));
+      localStorage.setItem('goat_tournament_history', JSON.stringify(tournamentHistory));
       try {
-        await auth.createUserWithEmailAndPassword(email, password);
-      } catch (err) {
-        msg.textContent = 'Error al registrarse: ' + err.message;
-      }
+        await db.collection('public_tournament').doc('local_ranking').set({
+          hostUid: tournamentHostUid || null,
+          hostName: tournamentHostName || '',
+          players: tournamentPlayers,
+          pendingMatches: pendingMatches,
+          history: tournamentHistory,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      } catch (err) { console.warn('No se pudo sincronizar torneo con Firestore:', err); }
     }
 
-    async function loginUser() {
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const msg = document.getElementById('auth-message');
-      msg.textContent = '';
-      try {
-        await auth.signInWithEmailAndPassword(email, password);
-      } catch (err) {
-        msg.textContent = 'Error al iniciar sesión: ' + err.message;
-      }
-    }
-
-    function logoutUser() {
-      auth.signOut();
-    }
-
-    async function loadCloudData() {
-      if (!currentUser) return;
-      try {
-        const doc = await db.collection('users').doc(currentUser.uid).get();
+    function listenTournamentCloud() {
+      db.collection('public_tournament').doc('local_ranking').onSnapshot(doc => {
         if (doc.exists) {
           const data = doc.data();
-          myDeck = data.deck || [];
-          stats = data.stats || { wins: 0, losses: 0 };
-          if (data.deckName) document.getElementById('deck-name-input').value = data.deckName;
+          tournamentHostUid = data.hostUid || null;
+          tournamentHostName = data.hostName || '';
+          tournamentPlayers = data.players || [];
+          pendingMatches = data.pendingMatches || [];
+          tournamentHistory = data.history || [];
+          renderTournamentUI();
+          renderChampionsUI();
         }
-        renderDeck();
-        renderStats();
-      } catch (err) {
-        console.error('Error cargando de Firestore:', err);
-      }
+      }, err => console.warn('Usando torneo local:', err));
     }
 
-    async function saveCloudData() {
-      const deckName = document.getElementById('deck-name-input').value.trim() || 'Goat Control';
-      localStorage.setItem('goat_deck', JSON.stringify(myDeck));
-      localStorage.setItem('goat_deck_name', deckName);
-      localStorage.setItem('goat_stats', JSON.stringify(stats));
-
-      if (currentUser) {
-        try {
-          await db.collection('users').doc(currentUser.uid).set({
-            email: currentUser.email,
-            deckName,
-            deck: myDeck,
-            stats,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-        } catch (err) {
-          console.error('Error guardando en Firestore:', err);
-        }
-      }
-    }
-
-    function loadLocalData() {
-      myDeck = JSON.parse(localStorage.getItem('goat_deck') || '[]');
-      stats = JSON.parse(localStorage.getItem('goat_stats') || '{"wins":0,"losses":0}');
-      const savedName = localStorage.getItem('goat_deck_name');
-      if (savedName) document.getElementById('deck-name-input').value = savedName;
-      renderDeck();
-      renderStats();
-    }
-
-    // ==============================
-    // 4. BUSCADOR Y MAZOS (YGOProDeck)
-    // ==============================
-    async function searchCards() {
-      const query = document.getElementById('card-search-input').value.trim();
-      const resultsDiv = document.getElementById('search-results');
-      if (!query) return;
-
-      resultsDiv.innerHTML = '<p class="col-span-full text-slate-400 text-sm">Buscando cartas...</p>';
-      try {
-        const res = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(query)}`);
-        const data = await res.json();
-        const cards = (data.data || []).slice(0, 15);
-        if (!cards.length) {
-          resultsDiv.innerHTML = '<p class="col-span-full text-slate-400 text-sm">No se encontraron cartas.</p>';
-          return;
-        }
-        resultsDiv.innerHTML = '';
-        cards.forEach(card => {
-          const img = card.card_images?.[0]?.image_url_small || '';
-          const div = document.createElement('div');
-          div.className = 'bg-slate-950 border border-slate-800 rounded-lg p-2 flex flex-col items-center text-center hover:border-amber-400 transition cursor-pointer';
-          div.innerHTML = `
-            <img src="${img}" alt="${card.name}" class="w-full rounded mb-1.5" loading="lazy" />
-            <p class="text-xs font-medium line-clamp-2 mb-1">${card.name}</p>
-            <button class="mt-auto text-[11px] bg-amber-500 text-slate-950 font-semibold px-2 py-0.5 rounded w-full">+ Agregar</button>
-          `;
-          div.onclick = () => addCardToDeck({ name: card.name, img });
-          resultsDiv.appendChild(div);
-        });
-      } catch (err) {
-        resultsDiv.innerHTML = '<p class="col-span-full text-rose-400 text-sm">No se encontró ninguna carta con ese nombre.</p>';
-      }
-    }
-
-    function addCardToDeck(card) {
-      if (myDeck.length >= 60) return;
-      myDeck.push(card);
-      renderDeck();
-    }
-
-    function removeCardFromDeck(index) {
-      myDeck.splice(index, 1);
-      renderDeck();
-    }
-
-    function renderDeck() {
-      const list = document.getElementById('deck-list');
-      document.getElementById('deck-count').textContent = myDeck.length;
-      if (!myDeck.length) {
-        list.innerHTML = '<p class="col-span-full text-slate-400 text-sm">Tu mazo está vacío.</p>';
+    function claimTournamentHost() {
+      if (!currentUser) {
+        alert('Inicia sesión en la pestaña Cuenta para crear y dirigir el torneo.');
+        switchTab('account');
         return;
       }
-      list.innerHTML = '';
-      myDeck.forEach((card, idx) => {
-        const div = document.createElement('div');
-        div.className = 'relative bg-slate-950 border border-slate-800 rounded p-1 text-center group';
-        div.innerHTML = `
-          <img src="${card.img}" alt="${card.name}" class="w-full rounded" />
-          <p class="text-[10px] truncate mt-1">${card.name}</p>
-          <button onclick="removeCardFromDeck(${idx})" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-5 h-5 text-xs font-bold opacity-0 group-hover:opacity-100 transition">×</button>
-        `;
-        list.appendChild(div);
-      });
-    }
-
-    async function saveDeck() {
-      await saveCloudData();
-      alert(currentUser ? '¡Mazo guardado en la nube (Firestore)!' : 'Mazo guardado en este dispositivo.');
-    }
-
-    function clearDeck() {
-      if (!confirm('¿Seguro que quieres vaciar tu mazo?')) return;
-      myDeck = [];
-      renderDeck();
-      saveCloudData();
-    }
-
-    // ==============================
-    // 5. ESTADÍSTICAS
-    // ==============================
-    function renderStats() {
-      const total = stats.wins + stats.losses;
-      const winrate = total > 0 ? Math.round((stats.wins / total) * 100) : 0;
-      document.getElementById('stat-wins').textContent = stats.wins;
-      document.getElementById('stat-losses').textContent = stats.losses;
-      document.getElementById('stat-winrate').textContent = `${winrate}%`;
-    }
-
-    function recordMatch(result) {
-      if (result === 'win') stats.wins++;
-      else stats.losses++;
-      renderStats();
-      saveCloudData();
-    }
-
-    function resetStats() {
-      if (!confirm('¿Reiniciar victorias y derrotas?')) return;
-      stats = { wins: 0, losses: 0 };
-      renderStats();
-      saveCloudData();
-    }
-
-    // ==============================
-    // 6. DUELO ONLINE P2P (PeerJS)
-    // ==============================
-    let peer = null;
-    let conn = null;
-    let myLP = 8000;
-    let oppLP = 8000;
-
-    function createDuelRoom() {
-      const randomCode = 'goat-' + Math.floor(1000 + Math.random() * 9000);
-      peer = new Peer(randomCode);
-      peer.on('open', id => {
-        document.getElementById('my-peer-id').textContent = id;
-        document.getElementById('p2p-status').textContent = 'Estado: Esperando oponente...';
-      });
-      peer.on('connection', connection => {
-        conn = connection;
-        setupConnection();
-      });
-    }
-
-    function joinDuelRoom() {
-      const targetId = document.getElementById('join-peer-id').value.trim();
-      if (!targetId) return;
-      peer = new Peer();
-      peer.on('open', () => {
-        conn = peer.connect(targetId);
-        setupConnection();
-      });
-    }
-
-    function setupConnection() {
-      conn.on('open', () => {
-        document.getElementById('p2p-status').textContent = 'Estado: ¡Conectado al duelo!';
-        addChatLine('Sistema', '¡Conectado con el oponente!');
-      });
-      conn.on('data', data => {
-        if (data.type === 'lp') {
-          oppLP = data.value;
-          document.getElementById('opp-lp').textContent = oppLP;
-        } else if (data.type === 'reset') {
-          myLP = 8000;
-          oppLP = 8000;
-          document.getElementById('my-lp').textContent = myLP;
-          document.getElementById('opp-lp').textContent = oppLP;
-          addChatLine('Sistema', 'El oponente reinició los LP a 8000.');
-        } else if (data.type === 'chat') {
-          addChatLine('Oponente', data.message);
-        }
-      });
-    }
-
-    function changeLP(who, amount) {
-      if (who === 'me') {
-        myLP = Math.max(0, myLP + amount);
-        document.getElementById('my-lp').textContent = myLP;
-        if (conn && conn.open) conn.send({ type: 'lp', value: myLP });
+      if (tournamentHostUid && tournamentHostUid !== currentUser.uid) {
+        if (!confirm(`El anfitrión actual es ${tournamentHostName}. ¿Deseas tomar el control del torneo?`)) return;
       }
+      tournamentHostUid = currentUser.uid;
+      tournamentHostName = userProfile.displayName || currentUser.email.split('@')[0];
+      renderTournamentUI();
+      saveTournamentCloud();
     }
 
-    function resetLP() {
-      myLP = 8000;
-      oppLP = 8000;
-      document.getElementById('my-lp').textContent = myLP;
-      document.getElementById('opp-lp').textContent = oppLP;
-      if (conn && conn.open) conn.send({ type: 'reset' });
-    }
+    function registerCurrentUserToTournament() {
+      if (!currentUser) {
+        alert('Inicia sesión en la pestaña Cuenta para inscribirte y recibir puntos oficiales.');
+        switchTab('account');
+        return;
+      }
+      const deckInput = document.getElementById('player-deck-input');
+      const deck = deckInput.value.trim() || document.getElementById('deck-name-input').value.trim() || 'Goat Control';
+      const displayName = userProfile.displayName || currentUser.email.split('@')[0];
+      if (tournamentPlayers.some(p => p.uid === currentUser.uid)) { alert('Ya estás inscrito en este torneo.'); return; }
 
-    function sendChat() {
-      const input = document.getElementById('chat-input');
-      const msg = input.value.trim();
-      if (!msg) return;
-      addChatLine('Tú', msg);
-      if (conn && conn.open) conn.send({ type: 'chat', message: msg });
-      input.value = '';
-    }
-
-    function addChatLine(sender, text) {
-      const box = document.getElementById('duel-chat');
-      const p = document.createElement('p');
-      p.innerHTML = `<strong class="text-amber-400">${sender}:</strong> ${text}`;
-      box.appendChild(p);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    // Inicializar datos locales al abrir
-    loadLocalData();
-  </script>
-</body>
-</html>
+      tournamentPlayers.push({
+        id: 'p_' + Date.now(), uid: currentUser.uid,
