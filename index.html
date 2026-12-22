@@ -77,7 +77,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p class="text-sm font-bold text-white">Estado del Torneo</p>
-            <p id="host-status-text" class="text-xs text-slate-400">No hay anfitrión asignado. Inicia sesión y pulsa "Crear Torneo" para generar un código.</p>
+            <p id="host-status-text" class="text-xs text-slate-400">Escribe el código que te dio un organizador para unirte a su sala.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <div id="tournament-code-badge" class="hidden bg-slate-950 border border-amber-500/60 rounded-lg px-3 py-1.5 flex items-center gap-2">
@@ -85,8 +85,8 @@
               <strong id="tournament-code-display" class="text-sm font-mono text-amber-400 select-all">—</strong>
               <button onclick="copyTournamentCode()" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded">Copiar</button>
             </div>
-            <button onclick="claimTournamentHost()" id="btn-claim-host" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-xs transition">
-              🎯 Crear Torneo (Ser Anfitrión)
+            <button onclick="claimTournamentHost()" id="btn-claim-host" class="hidden bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-xs transition">
+              🎯 Crear Torneo (Admin)
             </button>
           </div>
         </div>
@@ -176,7 +176,7 @@
       <!-- Match Frente a Frente + Confirmación -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
         <h2 class="text-lg font-bold text-amber-400">3. Match Frente a Frente (Reportar y Confirmar)</h2>
-        <p class="text-xs text-slate-400">Solo el <strong>Jugador B</strong> o el <strong>anfitrión</strong> pueden confirmar el resultado pendiente para que sume puntos y desempates.</p>
+        <p class="text-xs text-slate-400">Solo el <strong>Jugador B</strong> o el <strong>anfitrión admin</strong> pueden confirmar el resultado pendiente para que sume puntos y desempates.</p>
 
         <div class="grid md:grid-cols-3 gap-3">
           <div>
@@ -249,7 +249,7 @@
     <section id="section-hall" class="hidden space-y-6">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
         <h2 class="text-lg font-bold text-amber-400 mb-1">👑 Tabla Histórica de Campeonatos</h2>
-        <p class="text-xs text-slate-400 mb-4">Solo cuentan torneos oficiales con 4 o más participantes cerrados por el anfitrión.</p>
+        <p class="text-xs text-slate-400 mb-4">Solo cuentan torneos oficiales con 4 o más participantes cerrados por un Admin.</p>
 
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
@@ -277,100 +277,140 @@
     </section>
 
     <!-- ===================================== -->
-    <!-- SECCIÓN: ARENA DE DUELO ONLINE P2P    -->
+    <!-- SECCIÓN: ARENA DE DUELO ONLINE (DB)   -->
     <!-- ===================================== -->
-    <section id="section-duel" class="hidden space-y-5">
+    <section id="section-duel" class="hidden space-y-4">
 
-      <!-- Barra de conexión de Sala -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 grid md:grid-cols-2 gap-4">
-        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-xs text-slate-400 uppercase font-semibold">Crear Sala Privada</p>
-              <p class="text-sm text-slate-200">Código: <strong id="my-peer-id" class="text-amber-400 font-mono select-all">—</strong></p>
-            </div>
-            <button onclick="createDuelRoom()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs transition">
-              Generar Sala
+      <!-- Barra de conexión y controles de sala -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 grid md:grid-cols-2 gap-3">
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] text-slate-400 uppercase font-semibold">Crear Sala</p>
+            <p class="text-xs text-slate-200">Código: <strong id="my-peer-id" class="text-amber-400 font-mono select-all">—</strong></p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="createDuelRoom()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition">Generar</button>
+            <button onclick="copyInviteLink()" id="btn-copy-invite" class="hidden bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold">🔗 Link</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 flex flex-wrap items-center gap-2">
+          <input id="join-peer-id" type="text" placeholder="Código (ej. goat-1234)" class="flex-1 min-w-[120px] bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono focus:outline-none focus:border-sky-400" />
+          <button onclick="joinDuelRoom()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs transition">Conectar</button>
+          <span id="p2p-status" class="w-full text-[10px] text-slate-400">Estado: Esperando conexión...</span>
+        </div>
+      </div>
+
+      <!-- Alerta flotante de Cadena / Respuesta (Estilo Master Duel) -->
+      <div id="duel-alert-banner" class="hidden bg-amber-500 text-slate-950 font-black text-center py-2 px-4 rounded-xl shadow-lg text-sm tracking-wide animate-pulse">
+        ⚡ ¡El oponente tiene una respuesta / efecto!
+      </div>
+
+      <!-- Barra de LP + Botones de Respuesta -->
+      <div class="bg-slate-900 border border-amber-500/30 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- LP Tuyos -->
+        <div class="flex items-center gap-2">
+          <div>
+            <p id="duel-my-name" class="text-[11px] text-emerald-400 font-bold">Tú (P1)</p>
+            <p id="my-lp" class="text-2xl font-mono font-black text-white leading-none">8000</p>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button onclick="changeLP('me', -500)" class="px-2 py-1 bg-rose-700 hover:bg-rose-600 rounded text-[10px] font-bold">-500</button>
+            <button onclick="changeLP('me', -1000)" class="px-2 py-1 bg-rose-700 hover:bg-rose-600 rounded text-[10px] font-bold">-1000</button>
+            <button onclick="halveLP('me')" class="px-2 py-1 bg-amber-600 hover:bg-amber-500 rounded text-[10px] font-bold">÷2</button>
+            <button onclick="changeLP('me', 1000)" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-600 rounded text-[10px] font-bold">+1000</button>
+          </div>
+        </div>
+
+        <!-- Prioridad / Acciones -->
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="sendChainSignal('chain')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 py-1.5 rounded-lg text-xs transition">⚡ Respuesta / Cadena</button>
+          <button onclick="sendChainSignal('pass')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs transition">✓ Ok / Paso</button>
+          <button onclick="duelFlipCoin()" class="bg-sky-600 hover:bg-sky-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">🪙</button>
+          <button onclick="duelRollDice()" class="bg-purple-600 hover:bg-purple-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold">🎲</button>
+          <button onclick="resetLP()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 px-2.5 py-1.5 rounded-lg text-xs">↺ LP</button>
+        </div>
+
+        <!-- LP Oponente -->
+        <div class="text-right">
+          <p id="duel-opp-name" class="text-[11px] text-sky-400 font-bold">Oponente (P2)</p>
+          <p id="opp-lp" class="text-2xl font-mono font-black text-white leading-none">8000</p>
+        </div>
+      </div>
+
+      <!-- TABLERO COMPLETO ESTILO DUELINGBOOK -->
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl p-3 space-y-3 overflow-x-auto">
+
+        <!-- CAMPO DEL OPONENTE (Solo lectura) -->
+        <div class="min-w-[640px] space-y-1.5 opacity-90">
+          <div class="flex items-center justify-between text-[10px] text-sky-300 px-1">
+            <span>Campo Oponente • Mano: <strong id="opp-hand-count">0</strong> • Mazo: <strong id="opp-deck-count">0</strong></span>
+            <span>GY: <strong id="opp-gy-count">0</strong> • Banish: <strong id="opp-banish-count">0</strong></span>
+          </div>
+          <div id="opp-st-zones" class="grid grid-cols-5 gap-2"></div>
+          <div id="opp-m-zones" class="grid grid-cols-5 gap-2"></div>
+        </div>
+
+        <div class="border-t border-amber-500/30 my-1"></div>
+
+        <!-- TU CAMPO (Interactivo) -->
+        <div class="min-w-[640px] space-y-1.5">
+          <div id="my-m-zones" class="grid grid-cols-5 gap-2"></div>
+          <div id="my-st-zones" class="grid grid-cols-5 gap-2"></div>
+
+          <div class="grid grid-cols-5 gap-2 pt-1 text-[11px]">
+            <button onclick="startDuelBoard()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 rounded-lg transition">
+              🃏 Cargar Mazo y Robar 5
+            </button>
+            <button onclick="drawCard()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-2 rounded-lg transition">
+              + Robar (<span id="my-deck-count">0</span>)
+            </button>
+            <button onclick="shuffleMyDeck()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-2 rounded-lg transition">
+              🔀 Barajar Mazo
+            </button>
+            <button onclick="openZoneModal('gy')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold py-2 rounded-lg transition">
+              🪦 Cementerio (<span id="my-gy-count">0</span>)
+            </button>
+            <button onclick="openZoneModal('fusion')" class="bg-purple-900/70 hover:bg-purple-800 text-purple-200 font-semibold py-2 rounded-lg transition">
+              ✦ Fusión (<span id="my-fusion-count">0</span>)
             </button>
           </div>
-          <button onclick="copyInviteLink()" id="btn-copy-invite" class="hidden w-full bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 rounded-lg py-1.5 text-xs font-semibold transition">
-            🔗 Copiar enlace directo para WhatsApp
-          </button>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 flex flex-wrap items-center gap-2">
-          <input id="join-peer-id" type="text" placeholder="Pega código (ej. goat-1234)" class="flex-1 min-w-[140px] bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:border-sky-400" />
-          <button onclick="joinDuelRoom()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs transition">
-            Conectar
-          </button>
-          <span id="p2p-status" class="w-full text-[11px] text-slate-400">Estado: Esperando conexión...</span>
         </div>
       </div>
 
-      <!-- Arena de Duelo Visual -->
-      <div class="bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border border-amber-500/30 rounded-2xl p-5 shadow-2xl space-y-5">
-
-        <div class="grid md:grid-cols-[1fr_auto_1fr] gap-4 items-center">
-          <!-- Tarjeta Jugador 1 (TÚ) -->
-          <div class="relative overflow-hidden rounded-xl border border-emerald-500/50 bg-slate-900 p-4">
-            <div id="duel-my-bg" class="absolute inset-0 bg-cover bg-center opacity-25"></div>
-            <div class="relative z-10 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <p id="duel-my-name" class="font-bold text-white text-base truncate drop-shadow">Tú</p>
-                <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-emerald-600/80 text-white font-bold">P1</span>
-              </div>
-              <p id="my-lp" class="text-5xl font-mono font-black text-emerald-400 tracking-tight drop-shadow">8000</p>
-              <div class="w-full h-3 bg-slate-950/80 rounded-full overflow-hidden border border-slate-700">
-                <div id="my-lp-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
-              </div>
-              <div class="grid grid-cols-3 gap-1.5 pt-1">
-                <button onclick="changeLP('me', -100)" class="py-1.5 bg-rose-700/90 hover:bg-rose-600 rounded-lg text-xs font-bold">-100</button>
-                <button onclick="changeLP('me', -500)" class="py-1.5 bg-rose-700/90 hover:bg-rose-600 rounded-lg text-xs font-bold">-500</button>
-                <button onclick="changeLP('me', -1000)" class="py-1.5 bg-rose-700/90 hover:bg-rose-600 rounded-lg text-xs font-bold">-1000</button>
-                <button onclick="halveLP('me')" class="py-1.5 bg-amber-600/90 hover:bg-amber-500 rounded-lg text-xs font-bold">÷ 2</button>
-                <button onclick="changeLP('me', 500)" class="py-1.5 bg-emerald-700/90 hover:bg-emerald-600 rounded-lg text-xs font-bold">+500</button>
-                <button onclick="changeLP('me', 1000)" class="py-1.5 bg-emerald-700/90 hover:bg-emerald-600 rounded-lg text-xs font-bold">+1000</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Centro VS + Utilidades -->
-          <div class="flex flex-col items-center justify-center gap-2 px-2">
-            <span class="text-2xl font-black text-amber-400 tracking-widest">VS</span>
-            <button onclick="duelFlipCoin()" class="w-full px-3 py-1.5 bg-sky-600/90 hover:bg-sky-500 rounded-lg text-xs font-bold whitespace-nowrap">🪙 Moneda</button>
-            <button onclick="duelRollDice()" class="w-full px-3 py-1.5 bg-purple-600/90 hover:bg-purple-500 rounded-lg text-xs font-bold whitespace-nowrap">🎲 Dado</button>
-            <button onclick="resetLP()" class="w-full px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-xs font-semibold whitespace-nowrap">↺ 8000 LP</button>
-          </div>
-
-          <!-- Tarjeta Jugador 2 (OPONENTE) -->
-          <div class="relative overflow-hidden rounded-xl border border-sky-500/50 bg-slate-900 p-4">
-            <div id="duel-opp-bg" class="absolute inset-0 bg-cover bg-center opacity-25"></div>
-            <div class="relative z-10 space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <p id="duel-opp-name" class="font-bold text-white text-base truncate drop-shadow">Oponente</p>
-                <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-sky-600/80 text-white font-bold">P2</span>
-              </div>
-              <p id="opp-lp" class="text-5xl font-mono font-black text-sky-400 tracking-tight drop-shadow">8000</p>
-              <div class="w-full h-3 bg-slate-950/80 rounded-full overflow-hidden border border-slate-700">
-                <div id="opp-lp-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 100%"></div>
-              </div>
-              <p class="text-[11px] text-slate-300 pt-1 text-center bg-slate-950/60 rounded-lg py-2">Sincronizado automáticamente en vivo</p>
-            </div>
-          </div>
+      <!-- TU MANO -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-amber-400">Tu Mano (<span id="my-hand-count">0</span> cartas) — Haz clic en una carta para jugarla</p>
+          <button onclick="openZoneModal('banish')" class="text-[11px] text-rose-300 hover:text-rose-200">🚫 Desterradas (<span id="my-banish-count">0</span>)</button>
         </div>
-
-        <!-- Registro y Chat de Duelo -->
-        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-          <div id="duel-chat" class="h-36 overflow-y-auto text-xs space-y-1.5 mb-2.5 text-slate-200 pr-1">
-            <p class="text-slate-500">El chat y las acciones (moneda, dado, cambios de LP) aparecerán aquí...</p>
-          </div>
-          <div class="flex gap-2">
-            <input id="chat-input" type="text" placeholder="Escribe un mensaje a tu oponente..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') sendChat()" />
-            <button onclick="sendChat()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-sm transition">Enviar</button>
-          </div>
+        <div id="my-hand-area" class="flex gap-2 overflow-x-auto pb-2 min-h-[115px] items-center">
+          <p class="text-xs text-slate-500">Pulsa "Cargar Mazo y Robar 5" para iniciar tu duelo.</p>
         </div>
-
       </div>
+
+      <!-- Chat / Registro de Duelo -->
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+        <div id="duel-chat" class="h-28 overflow-y-auto text-xs space-y-1 mb-2 text-slate-200 pr-1">
+          <p class="text-slate-500">Registro de acciones y chat en vivo...</p>
+        </div>
+        <div class="flex gap-2">
+          <input id="chat-input" type="text" placeholder="Escribe un mensaje..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') sendChat()" />
+          <button onclick="sendChat()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-3 py-1.5 rounded-lg text-xs">Enviar</button>
+        </div>
+      </div>
+
+      <!-- Modal de Acción de Carta / Zonas -->
+      <div id="duel-card-modal" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-500/50 rounded-2xl max-w-md w-full p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="duel-modal-title" class="text-sm font-bold text-amber-400 truncate">Acción de Carta</h3>
+            <button onclick="closeDuelModal()" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
+          </div>
+          <div id="duel-modal-body" class="space-y-2 max-h-[65vh] overflow-y-auto"></div>
+        </div>
+      </div>
+
     </section>
 
     <!-- ===================================== -->
@@ -437,7 +477,6 @@
             <span class="text-xs text-slate-400">Main: <strong id="deck-count" class="text-white">0</strong>/40-60 • Side: <strong id="side-count" class="text-sky-400">0</strong>/15 • Fusion: <strong id="fusion-count" class="text-purple-400">0</strong></span>
           </div>
           <div class="flex flex-wrap gap-2">
-            <!-- Importar YDK -->
             <label class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">
               📂 Importar .ydk
               <input type="file" accept=".ydk,.txt" class="hidden" onchange="importYDKFile(event)" />
@@ -545,7 +584,6 @@
         </div>
 
         <div id="auth-logged-in" class="hidden space-y-5">
-          <!-- Vista previa del banner del usuario -->
           <div class="relative overflow-hidden rounded-xl border border-amber-500/40 h-32 flex items-end p-4 bg-slate-950">
             <div id="profile-banner-preview" class="absolute inset-0 bg-cover bg-center opacity-70"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
@@ -565,7 +603,6 @@
             </button>
           </div>
 
-          <!-- Banner Personalizado (URL o Teléfono - Sin valor competitivo) -->
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
             <div>
               <h3 class="text-sm font-bold text-sky-400">Banner Personalizado (Solo estético, sin valor)</h3>
@@ -613,7 +650,7 @@
 
   <script>
     // ==============================
-    // 1. NAVEGACIÓN Y MESA (ARRIBA DE TODO - NUNCA SE BLOQUEAN)
+    // 1. NAVEGACIÓN Y MESA
     // ==============================
     function switchTab(tabName) {
       const tabs = ['tournament', 'hall', 'duel', 'friends', 'deck', 'stats', 'account'];
@@ -655,7 +692,6 @@
       if (el) el.textContent = `🎲 ${Math.floor(Math.random() * 6) + 1}`;
     }
 
-    // Helpers seguros para localStorage
     function safeGetItem(key, fallback) {
       try { const v = localStorage.getItem(key); return v !== null ? v : fallback; }
       catch (e) { return fallback; }
@@ -665,7 +701,7 @@
     }
 
     // ==============================
-    // 2. CONFIGURACIÓN DE FIREBASE (PROTEGIDA)
+    // 2. CONFIGURACIÓN DE FIREBASE
     // ==============================
     let auth = null;
     let db = null;
@@ -696,6 +732,17 @@
       { id: 'blue_eyes', name: 'Blue-Eyes White Dragon (5+ Torneos)', req: 5, img: 'https://images.ygoprodeck.com/images/cards_cropped/89631139.jpg' },
       { id: 'parrot_coutorrea', name: 'Parrot Dragon — COUTORREAAAAA!!! (10+ Torneos)', req: 10, tag: 'COUTORREAAAAA!!!', img: 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg' }
     ];
+
+    // Solo estas dos cuentas autorizadas pueden crear torneos y dar puntos oficiales
+    const ADMIN_EMAILS = [
+      "jahv241198@gmail.com",
+      "honesakrxis@gmail.com"
+    ];
+
+    function isUserAdmin() {
+      if (!currentUser || !currentUser.email) return false;
+      return ADMIN_EMAILS.map(e => e.toLowerCase()).includes(currentUser.email.toLowerCase());
+    }
 
     const GOAT_LIMITED = new Set([
       "black luster soldier - envoy of the beginning", "breaker the magical warrior",
@@ -733,6 +780,8 @@
     let tournamentHistory = [];
     let currentPairings = [];
     let playedPairs = [];
+    let activeTournamentUnsubscribe = null;
+    let activeTournamentCode = safeGetItem('goat_active_tournament_code', '');
 
     function getBannerObj(bannerId) { return BANNERS.find(b => b.id === bannerId) || BANNERS[0]; }
     function getBannerImg(bannerId, customUrl) {
@@ -741,64 +790,107 @@
     }
 
     // ==============================
-    // 3. TORNEO PRESENCIAL, CÓDIGO DE SALA, SUIZAS Y ANFITRIÓN
+    // 3. TORNEOS MÚLTIPLES POR CÓDIGO, SUIZAS Y ADMINS
     // ==============================
     async function saveTournamentCloud() {
       safeSetItem('goat_tournament_players', JSON.stringify(tournamentPlayers));
       safeSetItem('goat_pending_matches', JSON.stringify(pendingMatches));
       safeSetItem('goat_tournament_history', JSON.stringify(tournamentHistory));
       if (!db) return;
+
+      if (tournamentCode) {
+        try {
+          await db.collection('tournaments').doc(tournamentCode).set({
+            code: tournamentCode,
+            hostUid: tournamentHostUid || null,
+            hostName: tournamentHostName || '',
+            players: tournamentPlayers,
+            pendingMatches: pendingMatches,
+            pairings: currentPairings,
+            playedPairs: playedPairs,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        } catch (err) { console.warn('Error guardando sala:', err); }
+      }
+
       try {
-        await db.collection('public_tournament').doc('local_ranking').set({
-          code: tournamentCode || '',
-          hostUid: tournamentHostUid || null,
-          hostName: tournamentHostName || '',
-          players: tournamentPlayers,
-          pendingMatches: pendingMatches,
+        await db.collection('public_tournament').doc('champions_hall').set({
           history: tournamentHistory,
-          pairings: currentPairings,
-          playedPairs: playedPairs,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
-      } catch (err) { console.warn('No se pudo sincronizar torneo con Firestore:', err); }
+      } catch (err) { console.warn('Error guardando salón de campeones:', err); }
     }
 
     function listenTournamentCloud() {
       if (!db) return;
-      try {
-        db.collection('public_tournament').doc('local_ranking').onSnapshot(doc => {
-          if (doc.exists) {
-            const data = doc.data();
-            tournamentCode = data.code || '';
-            tournamentHostUid = data.hostUid || null;
-            tournamentHostName = data.hostName || '';
-            tournamentPlayers = data.players || [];
-            pendingMatches = data.pendingMatches || [];
-            tournamentHistory = data.history || [];
-            currentPairings = data.pairings || [];
-            playedPairs = data.playedPairs || [];
-            renderTournamentUI();
-            renderChampionsUI();
-          }
-        }, err => console.warn('Usando torneo local:', err));
-      } catch (e) { console.warn('Listener Firestore omitido:', e); }
+      db.collection('public_tournament').doc('champions_hall').onSnapshot(doc => {
+        if (doc.exists) {
+          tournamentHistory = doc.data().history || [];
+          renderChampionsUI();
+        }
+      });
+
+      if (activeTournamentCode) {
+        subscribeToTournamentRoom(activeTournamentCode);
+      }
+    }
+
+    function subscribeToTournamentRoom(code) {
+      if (!db || !code) return;
+      if (activeTournamentUnsubscribe) activeTournamentUnsubscribe();
+      activeTournamentCode = code.toUpperCase();
+      safeSetItem('goat_active_tournament_code', activeTournamentCode);
+
+      activeTournamentUnsubscribe = db.collection('tournaments').doc(activeTournamentCode).onSnapshot(doc => {
+        if (!doc.exists) {
+          activeTournamentCode = '';
+          safeSetItem('goat_active_tournament_code', '');
+          tournamentCode = '';
+          tournamentHostUid = null;
+          tournamentHostName = '';
+          tournamentPlayers = [];
+          pendingMatches = [];
+          currentPairings = [];
+          playedPairs = [];
+          renderTournamentUI();
+          return;
+        }
+        const data = doc.data();
+        tournamentCode = data.code || activeTournamentCode;
+        tournamentHostUid = data.hostUid || null;
+        tournamentHostName = data.hostName || '';
+        tournamentPlayers = data.players || [];
+        pendingMatches = data.pendingMatches || [];
+        currentPairings = data.pairings || [];
+        playedPairs = data.playedPairs || [];
+        renderTournamentUI();
+      });
     }
 
     function claimTournamentHost() {
       if (!currentUser) {
-        alert('Inicia sesión en la pestaña Cuenta para crear y dirigir el torneo.');
+        alert('Inicia sesión en la pestaña Cuenta.');
         switchTab('account');
         return;
       }
-      if (tournamentHostUid && tournamentHostUid !== currentUser.uid) {
-        if (!confirm(`El anfitrión actual es ${tournamentHostName}. ¿Deseas tomar el control del torneo?`)) return;
+      if (!isUserAdmin()) {
+        alert('⛔ Solo las cuentas autorizadas (Admins) pueden crear torneos oficiales.');
+        return;
       }
+
+      const newCode = 'GOAT-' + Math.floor(1000 + Math.random() * 9000);
+      tournamentCode = newCode;
       tournamentHostUid = currentUser.uid;
       tournamentHostName = userProfile.displayName || currentUser.email.split('@')[0];
-      tournamentCode = 'GOAT-' + Math.floor(1000 + Math.random() * 9000);
-      renderTournamentUI();
+      tournamentPlayers = [];
+      pendingMatches = [];
+      currentPairings = [];
+      playedPairs = [];
+
+      subscribeToTournamentRoom(newCode);
       saveTournamentCloud();
-      alert(`🎯 ¡Torneo creado! Comparte este código con tus jugadores: ${tournamentCode}`);
+      renderTournamentUI();
+      alert(`🎯 ¡Tu torneo fue creado!\nCódigo: ${newCode}\n\nCompártelo con tus jugadores para que se unan solo a esta sala.`);
     }
 
     function copyTournamentCode() {
@@ -810,46 +902,56 @@
       }
     }
 
-    function joinTournamentByCode() {
+    async function joinTournamentByCode() {
       const codeInput = document.getElementById('join-tournament-code').value.trim().toUpperCase();
       const deckVal = document.getElementById('join-tournament-deck').value.trim()
         || document.getElementById('deck-name-input').value.trim() || 'Goat Control';
 
       if (!currentUser) {
-        alert('Inicia sesión en la pestaña Cuenta para unirte al torneo.');
+        alert('Inicia sesión en la pestaña Cuenta para unirte.');
         switchTab('account');
         return;
       }
-      if (!tournamentCode) {
-        alert('No hay ningún torneo activo creado por un anfitrión en este momento.');
-        return;
+      if (!codeInput) { alert('Escribe el código del torneo.'); return; }
+      if (!db) { alert('Necesitas conexión a Firebase para unirte.'); return; }
+
+      try {
+        const docRef = await db.collection('tournaments').doc(codeInput).get();
+        if (!docRef.exists) {
+          alert(`No se encontró ningún torneo con el código "${codeInput}".`);
+          return;
+        }
+        subscribeToTournamentRoom(codeInput);
+
+        const data = docRef.data();
+        const players = data.players || [];
+        if (!players.some(p => p.uid === currentUser.uid)) {
+          const displayName = userProfile.displayName || currentUser.email.split('@')[0];
+          players.push({
+            id: 'p_' + Date.now(), uid: currentUser.uid, name: displayName, deck: deckVal,
+            banner: userProfile.banner || 'kuriboh',
+            customBannerUrl: userProfile.customBannerUrl || '',
+            wins: 0, losses: 0, draws: 0, points: 0, gameDiff: 0
+          });
+          await db.collection('tournaments').doc(codeInput).update({ players });
+        }
+
+        document.getElementById('join-tournament-code').value = '';
+        document.getElementById('join-tournament-deck').value = '';
+        alert(`✅ ¡Te uniste al torneo ${codeInput} de ${data.hostName}!`);
+      } catch (err) {
+        alert('Error al unirse: ' + err.message);
       }
-      if (!codeInput || codeInput !== tournamentCode.toUpperCase()) {
-        alert(`Código incorrecto. Pídele al anfitrión (${tournamentHostName || 'organizador'}) el código correcto.`);
-        return;
-      }
-      if (tournamentPlayers.some(p => p.uid === currentUser.uid)) {
-        alert('Ya estás dentro de este torneo.');
-        return;
-      }
-      const displayName = userProfile.displayName || currentUser.email.split('@')[0];
-      tournamentPlayers.push({
-        id: 'p_' + Date.now(), uid: currentUser.uid, name: displayName, deck: deckVal,
-        banner: userProfile.banner || 'kuriboh',
-        customBannerUrl: userProfile.customBannerUrl || '',
-        wins: 0, losses: 0, draws: 0, points: 0, gameDiff: 0
-      });
-      document.getElementById('join-tournament-code').value = '';
-      document.getElementById('join-tournament-deck').value = '';
-      renderTournamentUI();
-      saveTournamentCloud();
-      alert(`✅ ¡Te uniste al torneo de ${tournamentHostName}!`);
     }
 
     function registerCurrentUserToTournament() {
       if (!currentUser) {
         alert('Inicia sesión en la pestaña Cuenta para inscribirte y recibir puntos oficiales.');
         switchTab('account');
+        return;
+      }
+      if (!tournamentCode) {
+        alert('Primero únete a un torneo con su código (o crea uno si eres Admin).');
         return;
       }
       const deckInput = document.getElementById('player-deck-input');
@@ -869,6 +971,10 @@
     }
 
     function registerGuestPlayer() {
+      if (!tournamentCode) {
+        alert('Primero únete o crea una sala de torneo.');
+        return;
+      }
       const nameInput = document.getElementById('guest-name-input');
       const name = nameInput.value.trim();
       if (!name) return;
@@ -955,11 +1061,11 @@
       const idx = pendingMatches.findIndex(m => m.id === matchId);
       if (idx === -1) return;
       const match = pendingMatches[idx];
-      const isHost = currentUser && currentUser.uid === tournamentHostUid;
+      const isHost = currentUser && currentUser.uid === tournamentHostUid && isUserAdmin();
       const isPlayerB = currentUser && match.playerBUid && currentUser.uid === match.playerBUid;
 
       if (match.playerBUid && tournamentHostUid && !isHost && !isPlayerB) {
-        alert(`Solo ${match.playerBName} (con su cuenta) o el anfitrión pueden confirmar este match.`);
+        alert(`Solo ${match.playerBName} (con su cuenta) o el anfitrión admin pueden confirmar este match.`);
         return;
       }
 
@@ -984,8 +1090,8 @@
     }
 
     async function crownChampionAndFinish() {
-      if (!currentUser || currentUser.uid !== tournamentHostUid) {
-        alert('Solo el creador (anfitrión) del torneo puede finalizarlo y dar el punto oficial.');
+      if (!isUserAdmin()) {
+        alert('⛔ Solo una cuenta autorizada (Admin) puede dar el punto oficial de torneo.');
         return;
       }
       if (tournamentPlayers.length < 4) {
@@ -1027,30 +1133,37 @@
         } catch (err) { console.error('Error sumando título:', err); }
       }
 
-      tournamentPlayers.forEach(p => { p.wins = 0; p.losses = 0; p.draws = 0; p.points = 0; p.gameDiff = 0; });
+      if (activeTournamentUnsubscribe) { activeTournamentUnsubscribe(); activeTournamentUnsubscribe = null; }
+      const finishedCode = tournamentCode;
+      tournamentCode = '';
+      activeTournamentCode = '';
+      safeSetItem('goat_active_tournament_code', '');
+      tournamentHostUid = null;
+      tournamentHostName = '';
+      tournamentPlayers = [];
       pendingMatches = [];
       currentPairings = [];
       playedPairs = [];
-      tournamentHostUid = null;
-      tournamentHostName = '';
-      tournamentCode = '';
+
+      if (db && finishedCode) {
+        try { await db.collection('tournaments').doc(finishedCode).delete(); } catch (e) {}
+      }
+
+      await saveTournamentCloud();
       renderTournamentUI();
       renderChampionsUI();
-      saveTournamentCloud();
       alert(`👑 ¡${champ.name} recibió su punto oficial de campeón de "${title.trim() || defaultTitle}"!`);
     }
 
-    function resetTournamentData() {
+    async function resetTournamentData() {
+      if (!isUserAdmin()) { alert('⛔ Solo un Admin puede limpiar la ronda.'); return; }
       if (!confirm('¿Limpiar jugadores y puntos del torneo actual? (El historial de campeones NO se borra)')) return;
       tournamentPlayers = [];
       pendingMatches = [];
       currentPairings = [];
       playedPairs = [];
-      tournamentHostUid = null;
-      tournamentHostName = '';
-      tournamentCode = '';
       renderTournamentUI();
-      saveTournamentCloud();
+      await saveTournamentCloud();
     }
 
     function renderTournamentUI() {
@@ -1063,14 +1176,19 @@
         ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700'
         : 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-amber-300';
 
+      const btnClaim = document.getElementById('btn-claim-host');
       const hostStatus = document.getElementById('host-status-text');
       const hostControls = document.getElementById('host-controls');
       const codeBadge = document.getElementById('tournament-code-badge');
       const codeDisplay = document.getElementById('tournament-code-display');
-      const isHost = currentUser && tournamentHostUid === currentUser.uid;
-      hostStatus.textContent = !tournamentHostUid
-        ? 'Sin anfitrión asignado. El que cree el torneo será el único que pueda dar el punto de ganador.'
-        : `Anfitrión actual: ${tournamentHostName}` + (isHost ? ' (Tú)' : '');
+      const isAdmin = isUserAdmin();
+      const isHost = currentUser && tournamentHostUid === currentUser.uid && isAdmin;
+
+      if (btnClaim) btnClaim.classList.toggle('hidden', !isAdmin);
+
+      hostStatus.textContent = !tournamentCode
+        ? (isAdmin ? 'Listo para crear una nueva sala de torneo.' : 'Escribe el código que te dio un organizador para unirte a su sala.')
+        : `Sala ${tournamentCode} — Anfitrión: ${tournamentHostName}` + (isHost ? ' (Tú)' : '');
       hostControls.classList.toggle('hidden', !isHost);
       codeBadge.classList.toggle('hidden', !tournamentCode);
       codeDisplay.textContent = tournamentCode || '—';
@@ -1299,7 +1417,7 @@
     }
 
     // ==============================
-    // 5. PERFIL, BANNERS (EXCLUSIVOS + PERSONALIZADO) Y AUTENTICACIÓN
+    // 5. PERFIL, BANNERS Y AUTENTICACIÓN
     // ==============================
     function applyCustomBannerUrl() {
       const url = document.getElementById('custom-banner-url').value.trim();
@@ -1320,7 +1438,6 @@
       reader.onload = (e) => {
         const img = new Image();
         img.onload = () => {
-          // Comprimir a máx 800px ancho para no saturar Firestore
           const canvas = document.createElement('canvas');
           const maxW = 800;
           const scale = img.width > maxW ? maxW / img.width : 1;
@@ -1355,8 +1472,7 @@
       document.getElementById('profile-titles-count').textContent = userProfile.titles || 0;
       document.getElementById('profile-banner-preview').style.backgroundImage = `url('${activeImg}')`;
       document.getElementById('profile-banner-tag').classList.toggle('hidden', userProfile.banner !== 'parrot_coutorrea');
-      document.getElementById('duel-my-name').textContent = displayName;
-      document.getElementById('duel-my-bg').style.backgroundImage = `url('${activeImg}')`;
+      document.getElementById('duel-my-name').textContent = `${displayName} (P1)`;
 
       const grid = document.getElementById('banners-grid');
       grid.innerHTML = BANNERS.map(b => {
@@ -1416,7 +1532,7 @@
           loggedOutDiv.classList.add('hidden');
           loggedInDiv.classList.remove('hidden');
           document.getElementById('user-email-display').textContent = user.email;
-          badge.textContent = 'Nube conectada';
+          badge.textContent = isUserAdmin() ? 'Admin conectado' : 'Nube conectada';
           badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700';
           await loadCloudData();
         } else {
@@ -1591,7 +1707,6 @@
       renderDeckSection('fusion-list', fusionDeck, 'fusion', 'Tu Fusion Deck está vacío.');
     }
 
-    // Exportar .ydk compatible con DuelingBook / EDOPro
     async function exportYDKFile() {
       const status = document.getElementById('ydk-status');
       status.textContent = 'Generando archivo .ydk...';
@@ -1628,7 +1743,6 @@
       status.textContent = `✓ Archivo ${deckName}.ydk descargado (listo para DuelingBook / EDOPro).`;
     }
 
-    // Importar .ydk desde DuelingBook / EDOPro
     async function importYDKFile(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -1725,32 +1839,21 @@
     function resetStats() { if (!confirm('¿Reiniciar victorias y derrotas?')) return; stats = { wins: 0, losses: 0 }; renderStats(); saveCloudData(); }
 
     // ==============================
-    // 8. ARENA DE DUELO ONLINE P2P + LINK DIRECTO
+    // 8. ARENA DE DUELO ONLINE ESTILO DUELINGBOOK (P2P)
     // ==============================
+    const CARD_BACK_IMG = 'https://images.ygoprodeck.com/images/cards/back_high.jpg';
     let peer = null, conn = null, myLP = 8000, oppLP = 8000;
 
-    function updateLPBars() {
-      const myPct = Math.min(100, Math.max(0, (myLP / 8000) * 100));
-      const oppPct = Math.min(100, Math.max(0, (oppLP / 8000) * 100));
-      const myBar = document.getElementById('my-lp-bar');
-      const oppBar = document.getElementById('opp-lp-bar');
-      myBar.style.width = `${myPct}%`;
-      oppBar.style.width = `${oppPct}%`;
-      myBar.className = `h-full transition-all duration-300 ${myLP <= 2000 ? 'bg-rose-500' : myLP <= 4000 ? 'bg-amber-400' : 'bg-emerald-500'}`;
-      oppBar.className = `h-full transition-all duration-300 ${oppLP <= 2000 ? 'bg-rose-500' : oppLP <= 4000 ? 'bg-amber-400' : 'bg-sky-500'}`;
-    }
-
-    function sendMyIdentity() {
-      if (conn && conn.open) {
-        const myName = userProfile.displayName || (currentUser ? currentUser.email.split('@')[0] : 'Duelista');
-        conn.send({
-          type: 'profile',
-          name: myName,
-          banner: userProfile.banner || 'kuriboh',
-          customBannerUrl: userProfile.customBannerUrl || ''
-        });
-      }
-    }
+    let myBoard = {
+      deck: [], hand: [], gy: [], banish: [], fusion: [],
+      monsters: [null, null, null, null, null],
+      st: [null, null, null, null, null]
+    };
+    let oppBoard = {
+      deckCount: 0, handCount: 0, gyCount: 0, banishCount: 0,
+      monsters: [null, null, null, null, null],
+      st: [null, null, null, null, null]
+    };
 
     function createDuelRoom() {
       if (typeof Peer === 'undefined') { alert('No se pudo cargar PeerJS.'); return; }
@@ -1767,11 +1870,8 @@
       const id = document.getElementById('my-peer-id').textContent.trim();
       if (!id || id === '—') return;
       const url = `${window.location.origin}${window.location.pathname}?sala=${encodeURIComponent(id)}`;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => alert('¡Enlace directo copiado! Mándaselo a tu amigo por WhatsApp.'));
-      } else {
-        prompt('Copia este enlace:', url);
-      }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => alert('¡Enlace directo copiado!'));
+      else prompt('Copia este enlace:', url);
     }
 
     function joinDuelRoom() {
@@ -1786,22 +1886,27 @@
       conn.on('open', () => {
         document.getElementById('p2p-status').textContent = 'Estado: ¡Conectado al duelo!';
         addChatLine('Sistema', '¡Conectado con el oponente!');
-        sendMyIdentity();
+        const myName = userProfile.displayName || (currentUser ? currentUser.email.split('@')[0] : 'Duelista');
+        conn.send({ type: 'profile', name: myName });
+        syncBoardToOpponent();
       });
       conn.on('data', data => {
         if (data.type === 'profile') {
-          document.getElementById('duel-opp-name').textContent = data.name;
-          document.getElementById('duel-opp-bg').style.backgroundImage = `url('${getBannerImg(data.banner, data.customBannerUrl)}')`;
+          document.getElementById('duel-opp-name').textContent = `${data.name} (P2)`;
         } else if (data.type === 'lp') {
           oppLP = data.value;
           document.getElementById('opp-lp').textContent = oppLP;
-          updateLPBars();
+        } else if (data.type === 'board') {
+          oppBoard = data.board;
+          renderDuelBoard();
+        } else if (data.type === 'chain') {
+          showDuelAlert(data.kind === 'chain' ? '⚡ ¡El oponente tiene una respuesta / efecto!' : '✓ El oponente pasa prioridad (Ok).');
+          addChatLine('Arena', data.kind === 'chain' ? '⚡ ¡El oponente tiene una respuesta / cadena!' : '✓ El oponente dice: Ok / Paso.');
         } else if (data.type === 'reset') {
           myLP = 8000; oppLP = 8000;
           document.getElementById('my-lp').textContent = myLP;
           document.getElementById('opp-lp').textContent = oppLP;
-          updateLPBars();
-          addChatLine('Sistema', 'El oponente reinició los LP a 8000.');
+          addChatLine('Sistema', 'LP reiniciados a 8000.');
         } else if (data.type === 'chat') {
           addChatLine(data.sender || 'Oponente', data.message);
         } else if (data.type === 'action') {
@@ -1810,11 +1915,258 @@
       });
     }
 
+    function showDuelAlert(text) {
+      const el = document.getElementById('duel-alert-banner');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    function sendChainSignal(kind) {
+      const msg = kind === 'chain' ? '⚡ ¡Tienes una respuesta / Cadena!' : '✓ Ok / Paso prioridad.';
+      addChatLine('Tú', msg);
+      if (conn && conn.open) conn.send({ type: 'chain', kind });
+    }
+
+    function syncBoardToOpponent() {
+      if (!conn || !conn.open) return;
+      const sanitize = (slot) => slot ? {
+        name: slot.faceDown ? 'Carta Boca Abajo' : slot.name,
+        img: slot.faceDown ? CARD_BACK_IMG : slot.img,
+        pos: slot.pos,
+        faceDown: slot.faceDown
+      } : null;
+
+      conn.send({
+        type: 'board',
+        board: {
+          deckCount: myBoard.deck.length,
+          handCount: myBoard.hand.length,
+          gyCount: myBoard.gy.length,
+          banishCount: myBoard.banish.length,
+          monsters: myBoard.monsters.map(sanitize),
+          st: myBoard.st.map(sanitize)
+        }
+      });
+    }
+
+    function shuffleArr(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+
+    function startDuelBoard() {
+      if (!myDeck.length) {
+        alert('Primero arma o importa tu mazo en la pestaña "Mazos".');
+        switchTab('deck');
+        return;
+      }
+      myBoard = {
+        deck: myDeck.map(c => ({ ...c })),
+        fusion: fusionDeck.map(c => ({ ...c })),
+        hand: [], gy: [], banish: [],
+        monsters: [null, null, null, null, null],
+        st: [null, null, null, null, null]
+      };
+      shuffleArr(myBoard.deck);
+      for (let i = 0; i < 5; i++) {
+        if (myBoard.deck.length) myBoard.hand.push(myBoard.deck.pop());
+      }
+      addChatLine('Arena', 'Cargaste tu mazo y robaste 5 cartas.');
+      if (conn && conn.open) conn.send({ type: 'action', message: 'El oponente barajó su mazo y robó 5 cartas.' });
+      renderDuelBoard();
+      syncBoardToOpponent();
+    }
+
+    function drawCard() {
+      if (!myBoard.deck.length) { alert('Tu mazo está vacío.'); return; }
+      myBoard.hand.push(myBoard.deck.pop());
+      addChatLine('Tú', 'Robaste 1 carta.');
+      if (conn && conn.open) conn.send({ type: 'action', message: 'El oponente robó 1 carta.' });
+      renderDuelBoard();
+      syncBoardToOpponent();
+    }
+
+    function shuffleMyDeck() {
+      shuffleArr(myBoard.deck);
+      addChatLine('Tú', 'Barajaste tu mazo.');
+      if (conn && conn.open) conn.send({ type: 'action', message: 'El oponente barajó su mazo.' });
+      renderDuelBoard();
+      syncBoardToOpponent();
+    }
+
+    function firstEmptyIndex(arr) { return arr.findIndex(x => x === null); }
+
+    function playFromHand(handIdx, zone, pos, faceDown) {
+      const card = myBoard.hand[handIdx];
+      if (!card) return;
+      if (zone === 'gy') {
+        myBoard.hand.splice(handIdx, 1);
+        myBoard.gy.push(card);
+        addChatLine('Tú', `Enviaste "${card.name}" al Cementerio.`);
+      } else if (zone === 'banish') {
+        myBoard.hand.splice(handIdx, 1);
+        myBoard.banish.push(card);
+        addChatLine('Tú', `Desterraste "${card.name}".`);
+      } else {
+        const targetArr = zone === 'm' ? myBoard.monsters : myBoard.st;
+        const slot = firstEmptyIndex(targetArr);
+        if (slot === -1) { alert('No hay espacios libres en esa zona.'); return; }
+        myBoard.hand.splice(handIdx, 1);
+        targetArr[slot] = { ...card, pos, faceDown };
+        const txt = faceDown ? 'Colocaste una carta boca abajo.' : `Jugaste "${card.name}" en ${pos === 'atk' ? 'Ataque' : 'Defensa'}.`;
+        addChatLine('Tú', txt);
+        if (conn && conn.open) conn.send({ type: 'action', message: faceDown ? 'El oponente colocó una carta boca abajo.' : `El oponente jugó "${card.name}".` });
+      }
+      closeDuelModal();
+      renderDuelBoard();
+      syncBoardToOpponent();
+    }
+
+    function openHandModal(idx) {
+      const c = myBoard.hand[idx];
+      if (!c) return;
+      document.getElementById('duel-modal-title').textContent = c.name;
+      document.getElementById('duel-modal-body').innerHTML = `
+        <img src="${c.img}" class="w-36 mx-auto rounded-lg border border-slate-700 mb-2" />
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button onclick="playFromHand(${idx}, 'm', 'atk', false)" class="bg-emerald-600 hover:bg-emerald-500 py-2 rounded font-bold">⚔️ Invocar Ataque</button>
+          <button onclick="playFromHand(${idx}, 'm', 'def', false)" class="bg-sky-600 hover:bg-sky-500 py-2 rounded font-bold">🛡️ Invocar Defensa</button>
+          <button onclick="playFromHand(${idx}, 'm', 'def', true)" class="bg-slate-700 hover:bg-slate-600 py-2 rounded font-bold">⬇ Set Monstruo</button>
+          <button onclick="playFromHand(${idx}, 'st', 'atk', false)" class="bg-purple-600 hover:bg-purple-500 py-2 rounded font-bold">✦ Activar Magia/Trampa</button>
+          <button onclick="playFromHand(${idx}, 'st', 'atk', true)" class="bg-slate-700 hover:bg-slate-600 py-2 rounded font-bold">⬇ Set Magia/Trampa</button>
+          <button onclick="playFromHand(${idx}, 'gy', 'atk', false)" class="bg-amber-700 hover:bg-amber-600 py-2 rounded font-bold">🪦 Al Cementerio</button>
+          <button onclick="playFromHand(${idx}, 'banish', 'atk', false)" class="col-span-2 bg-rose-800 hover:bg-rose-700 py-2 rounded font-bold">🚫 Desterrar</button>
+        </div>
+      `;
+      document.getElementById('duel-card-modal').classList.remove('hidden');
+    }
+
+    function openFieldModal(zone, slot) {
+      const arr = zone === 'm' ? myBoard.monsters : myBoard.st;
+      const c = arr[slot];
+      if (!c) return;
+      document.getElementById('duel-modal-title').textContent = c.name;
+      document.getElementById('duel-modal-body').innerHTML = `
+        <img src="${c.img}" class="w-36 mx-auto rounded-lg border border-slate-700 mb-2" />
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <button onclick="fieldAction('${zone}', ${slot}, 'flip')" class="bg-amber-500 text-slate-950 hover:bg-amber-400 py-2 rounded font-bold">🔄 Voltear / Mostrar</button>
+          <button onclick="fieldAction('${zone}', ${slot}, 'pos')" class="bg-sky-600 hover:bg-sky-500 py-2 rounded font-bold">↻ Cambiar Posición</button>
+          <button onclick="fieldAction('${zone}', ${slot}, 'hand')" class="bg-emerald-700 hover:bg-emerald-600 py-2 rounded font-bold">✋ A la Mano</button>
+          <button onclick="fieldAction('${zone}', ${slot}, 'gy')" class="bg-slate-700 hover:bg-slate-600 py-2 rounded font-bold">🪦 Al Cementerio</button>
+          <button onclick="fieldAction('${zone}', ${slot}, 'banish')" class="col-span-2 bg-rose-800 hover:bg-rose-700 py-2 rounded font-bold">🚫 Desterrar</button>
+        </div>
+      `;
+      document.getElementById('duel-card-modal').classList.remove('hidden');
+    }
+
+    function fieldAction(zone, slot, action) {
+      const arr = zone === 'm' ? myBoard.monsters : myBoard.st;
+      const c = arr[slot];
+      if (!c) return;
+      if (action === 'flip') {
+        c.faceDown = !c.faceDown;
+        if (!c.faceDown && conn && conn.open) conn.send({ type: 'action', message: `El oponente volteó "${c.name}".` });
+      } else if (action === 'pos') {
+        c.pos = c.pos === 'atk' ? 'def' : 'atk';
+      } else if (action === 'hand') {
+        myBoard.hand.push(c); arr[slot] = null;
+      } else if (action === 'gy') {
+        myBoard.gy.push(c); arr[slot] = null;
+      } else if (action === 'banish') {
+        myBoard.banish.push(c); arr[slot] = null;
+      }
+      closeDuelModal();
+      renderDuelBoard();
+      syncBoardToOpponent();
+    }
+
+    function openZoneModal(zoneName) {
+      const arr = zoneName === 'gy' ? myBoard.gy : (zoneName === 'fusion' ? myBoard.fusion : myBoard.banish);
+      const label = zoneName === 'gy' ? 'Cementerio' : (zoneName === 'fusion' ? 'Fusion Deck' : 'Desterradas');
+      document.getElementById('duel-modal-title').textContent = `${label} (${arr.length})`;
+      document.getElementById('duel-modal-body').innerHTML = !arr.length
+        ? '<p class="text-xs text-slate-400">Esta zona está vacía.</p>'
+        : arr.map((c, i) => `
+          <div class="flex items-center justify-between gap-2 bg-slate-950 p-2 rounded border border-slate-800 text-xs">
+            <div class="flex items-center gap-2">
+              <img src="${c.img}" class="w-8 h-11 rounded object-cover" />
+              <span class="font-semibold">${c.name}</span>
+            </div>
+            <div class="flex gap-1">
+              <button onclick="moveFromZone('${zoneName}', ${i}, 'm')" class="bg-emerald-700 px-2 py-1 rounded text-[10px]">Invocar</button>
+              <button onclick="moveFromZone('${zoneName}', ${i}, 'hand')" class="bg-sky-700 px-2 py-1 rounded text-[10px]">Mano</button>
+            </div>
+          </div>
+        `).join('');
+      document.getElementById('duel-card-modal').classList.remove('hidden');
+    }
+
+    function moveFromZone(zoneName, idx, dest) {
+      const arr = zoneName === 'gy' ? myBoard.gy : (zoneName === 'fusion' ? myBoard.fusion : myBoard.banish);
+      const c = arr[idx];
+      if (!c) return;
+      if (dest === 'hand') {
+        arr.splice(idx, 1); myBoard.hand.push(c);
+      } else {
+        const slot = firstEmptyIndex(myBoard.monsters);
+        if (slot === -1) { alert('No hay espacio en tus zonas de monstruo.'); return; }
+        arr.splice(idx, 1); myBoard.monsters[slot] = { ...c, pos: 'atk', faceDown: false };
+      }
+      closeDuelModal();
+      renderDuelBoard();
+      syncBoardToOpponent();
+    }
+
+    function closeDuelModal() { document.getElementById('duel-card-modal').classList.add('hidden'); }
+
+    function renderZoneHTML(arr, isMine, zone) {
+      return arr.map((c, i) => {
+        if (!c) return `<div class="h-24 rounded-lg border border-dashed border-slate-700 bg-slate-950/60 flex items-center justify-center text-[10px] text-slate-600">${zone === 'm' ? 'M' : 'M/T'}</div>`;
+        const img = (isMine && c.faceDown) ? c.img : (c.faceDown ? CARD_BACK_IMG : c.img);
+        const rot = c.pos === 'def' ? 'rotate-90 scale-75' : '';
+        const dim = (isMine && c.faceDown) ? 'opacity-60 border-amber-400' : 'border-slate-600';
+        const click = isMine ? `onclick="openFieldModal('${zone}', ${i})"` : '';
+        return `<div ${click} class="h-24 rounded-lg border ${dim} bg-slate-950 flex items-center justify-center overflow-hidden ${isMine ? 'cursor-pointer hover:border-amber-400' : ''}">
+          <img src="${img}" alt="${c.name}" class="h-full object-contain transition ${rot}" />
+        </div>`;
+      }).join('');
+    }
+
+    function renderDuelBoard() {
+      document.getElementById('my-m-zones').innerHTML = renderZoneHTML(myBoard.monsters, true, 'm');
+      document.getElementById('my-st-zones').innerHTML = renderZoneHTML(myBoard.st, true, 'st');
+      document.getElementById('opp-m-zones').innerHTML = renderZoneHTML(oppBoard.monsters, false, 'm');
+      document.getElementById('opp-st-zones').innerHTML = renderZoneHTML(oppBoard.st, false, 'st');
+
+      document.getElementById('my-deck-count').textContent = myBoard.deck.length;
+      document.getElementById('my-hand-count').textContent = myBoard.hand.length;
+      document.getElementById('my-gy-count').textContent = myBoard.gy.length;
+      document.getElementById('my-fusion-count').textContent = myBoard.fusion.length;
+      document.getElementById('my-banish-count').textContent = myBoard.banish.length;
+
+      document.getElementById('opp-deck-count').textContent = oppBoard.deckCount;
+      document.getElementById('opp-hand-count').textContent = oppBoard.handCount;
+      document.getElementById('opp-gy-count').textContent = oppBoard.gyCount;
+      document.getElementById('opp-banish-count').textContent = oppBoard.banishCount;
+
+      const handEl = document.getElementById('my-hand-area');
+      handEl.innerHTML = !myBoard.hand.length
+        ? '<p class="text-xs text-slate-500">Sin cartas en mano.</p>'
+        : myBoard.hand.map((c, i) => `
+          <button onclick="openHandModal(${i})" class="shrink-0 w-20 bg-slate-950 border border-slate-700 hover:border-amber-400 rounded-lg p-1 transition text-center">
+            <img src="${c.img}" class="w-full rounded mb-0.5" />
+            <p class="text-[9px] truncate text-slate-200">${c.name}</p>
+          </button>
+        `).join('');
+    }
+
     function changeLP(who, amount) {
       if (who === 'me') {
         myLP = Math.max(0, myLP + amount);
         document.getElementById('my-lp').textContent = myLP;
-        updateLPBars();
         if (conn && conn.open) conn.send({ type: 'lp', value: myLP });
       }
     }
@@ -1822,7 +2174,6 @@
       if (who === 'me') {
         myLP = Math.floor(myLP / 2);
         document.getElementById('my-lp').textContent = myLP;
-        updateLPBars();
         if (conn && conn.open) conn.send({ type: 'lp', value: myLP });
       }
     }
@@ -1830,18 +2181,15 @@
       myLP = 8000; oppLP = 8000;
       document.getElementById('my-lp').textContent = myLP;
       document.getElementById('opp-lp').textContent = oppLP;
-      updateLPBars();
       if (conn && conn.open) conn.send({ type: 'reset' });
     }
     function duelFlipCoin() {
-      const res = Math.random() < 0.5 ? 'CARA' : 'CRUZ';
-      const msg = `${userProfile.displayName || 'P1'} lanzó una moneda: 🪙 ${res}`;
+      const msg = `${userProfile.displayName || 'P1'} lanzó moneda: 🪙 ${Math.random() < 0.5 ? 'CARA' : 'CRUZ'}`;
       addChatLine('Arena', msg);
       if (conn && conn.open) conn.send({ type: 'action', message: msg });
     }
     function duelRollDice() {
-      const res = Math.floor(Math.random() * 6) + 1;
-      const msg = `${userProfile.displayName || 'P1'} tiró un dado: 🎲 ${res}`;
+      const msg = `${userProfile.displayName || 'P1'} tiró dado: 🎲 ${Math.floor(Math.random() * 6) + 1}`;
       addChatLine('Arena', msg);
       if (conn && conn.open) conn.send({ type: 'action', message: msg });
     }
@@ -1871,7 +2219,7 @@
 
     loadLocalData();
     listenTournamentCloud();
-    updateLPBars();
+    renderDuelBoard();
   </script>
 </body>
 </html>
