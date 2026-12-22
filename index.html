@@ -133,10 +133,31 @@
         </div>
       </div>
 
+      <!-- Generador de Rondas Suizas -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-amber-400">2. Emparejamientos (Rondas Suizas)</h2>
+            <p class="text-xs text-slate-400">Empareja automáticamente por puntos sin repetir oponente. Si son impares, asigna un Bye (+3 pts).</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="generateSwissRound()" class="bg-purple-600 hover:bg-purple-500 text-white font-semibold px-3 py-1.5 rounded-lg text-xs transition">
+              🔀 Generar Siguiente Ronda
+            </button>
+            <button onclick="clearPairings()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg text-xs transition">
+              Limpiar Cruces
+            </button>
+          </div>
+        </div>
+        <div id="pairings-box" class="grid sm:grid-cols-2 gap-2 text-xs">
+          <p class="col-span-full text-slate-500">Pulsa "Generar Siguiente Ronda" cuando todos estén inscritos.</p>
+        </div>
+      </div>
+
       <!-- Match Frente a Frente + Confirmación -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-        <h2 class="text-lg font-bold text-amber-400">2. Match Frente a Frente (Reportar y Confirmar)</h2>
-        <p class="text-xs text-slate-400">Selecciona a los dos duelistas, reporta el marcador (2-0, 2-1 o 1-1) y el oponente debe confirmarlo para que sume al ranking.</p>
+        <h2 class="text-lg font-bold text-amber-400">3. Match Frente a Frente (Reportar y Confirmar)</h2>
+        <p class="text-xs text-slate-400">Solo el <strong>Jugador B</strong> o el <strong>anfitrión</strong> pueden confirmar el resultado pendiente para que sume puntos y desempates.</p>
 
         <div class="grid md:grid-cols-3 gap-3">
           <div>
@@ -190,11 +211,12 @@
                 <th class="px-3 py-2 text-center">G</th>
                 <th class="px-3 py-2 text-center">P</th>
                 <th class="px-3 py-2 text-center">E</th>
+                <th class="px-3 py-2 text-center">Dif. Duelos</th>
                 <th class="px-3 py-2 text-center rounded-tr-lg">Winrate</th>
               </tr>
             </thead>
             <tbody id="ranking-tbody" class="divide-y divide-slate-800">
-              <tr><td colspan="8" class="px-3 py-4 text-center text-slate-400">Aún no hay duelistas inscritos.</td></tr>
+              <tr><td colspan="9" class="px-3 py-4 text-center text-slate-400">Aún no hay duelistas inscritos.</td></tr>
             </tbody>
           </table>
         </div>
@@ -242,13 +264,18 @@
 
       <!-- Barra de conexión de Sala -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 grid md:grid-cols-2 gap-4">
-        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <p class="text-xs text-slate-400 uppercase font-semibold">Crear Sala Privada</p>
-            <p class="text-sm text-slate-200">Código: <strong id="my-peer-id" class="text-amber-400 font-mono select-all">—</strong></p>
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs text-slate-400 uppercase font-semibold">Crear Sala Privada</p>
+              <p class="text-sm text-slate-200">Código: <strong id="my-peer-id" class="text-amber-400 font-mono select-all">—</strong></p>
+            </div>
+            <button onclick="createDuelRoom()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs transition">
+              Generar Sala
+            </button>
           </div>
-          <button onclick="createDuelRoom()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-lg text-xs transition">
-            Generar Sala
+          <button onclick="copyInviteLink()" id="btn-copy-invite" class="hidden w-full bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 rounded-lg py-1.5 text-xs font-semibold transition">
+            🔗 Copiar enlace directo para WhatsApp
           </button>
         </div>
 
@@ -335,7 +362,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-amber-400">👥 Tus Amigos</h2>
-            <p class="text-xs text-slate-400">Agrega a tus compañeros por su correo o Código de Amigo para ver su banner y retarlos.</p>
+            <p class="text-xs text-slate-400">Agrega a tus compañeros por su correo para ver su banner y retarlos.</p>
           </div>
           <div id="my-friend-code-box" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs flex items-center gap-2">
             <span class="text-slate-400">Tu correo:</span>
@@ -358,39 +385,70 @@
     </section>
 
     <!-- ===================================== -->
-    <!-- SECCIÓN: MAZOS                        -->
+    <!-- SECCIÓN: MAZOS (SOLO GOAT + BANLIST)  -->
     <!-- ===================================== -->
     <section id="section-deck" class="hidden space-y-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <h2 class="text-lg font-bold text-amber-400 mb-4">Buscador de Cartas GOAT</h2>
-        <div class="flex gap-2 mb-4">
-          <input id="card-search-input" type="text" placeholder="Ej. Pot of Greed, BLS, Parrot Dragon..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') searchCards()" />
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-bold text-amber-400">Buscador Oficial GOAT Format (Abril 2005)</h2>
+          <span class="text-[11px] bg-emerald-900/60 text-emerald-300 border border-emerald-700 px-2 py-0.5 rounded-full">✓ Solo cartas legales</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <input id="card-search-input" type="text" placeholder="Ej. Pot of Greed, BLS, Scapegoat, Thousand-Eyes..." class="flex-1 min-w-[200px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" onkeydown="if(event.key==='Enter') searchCards()" />
+          <select id="add-deck-target" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+            <option value="main">Agregar a: Main Deck</option>
+            <option value="side">Agregar a: Side Deck</option>
+            <option value="fusion">Agregar a: Fusion Deck</option>
+          </select>
           <button onclick="searchCards()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2 rounded-lg text-sm transition">
             Buscar
           </button>
         </div>
+        <p id="banlist-msg" class="text-xs text-rose-400 min-h-[1rem]"></p>
         <div id="search-results" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 max-h-96 overflow-y-auto pr-1">
-          <p class="col-span-full text-slate-400 text-sm">Busca una carta para agregarla a tu mazo.</p>
+          <p class="col-span-full text-slate-400 text-sm">Busca una carta GOAT para agregarla a tu mazo.</p>
         </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <h2 class="text-lg font-bold text-white">Tu Mazo (<span id="deck-count">0</span>/40)</h2>
-            <input id="deck-name-input" type="text" value="Goat Control" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-sm w-44 focus:outline-none focus:border-amber-400" />
+            <input id="deck-name-input" type="text" value="Goat Control" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-bold w-48 focus:outline-none focus:border-amber-400" />
+            <span class="text-xs text-slate-400">Main: <strong id="deck-count" class="text-white">0</strong>/40-60 • Side: <strong id="side-count" class="text-sky-400">0</strong>/15 • Fusion: <strong id="fusion-count" class="text-purple-400">0</strong></span>
           </div>
-          <div class="flex gap-2">
-            <button onclick="saveDeck()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportDeckText()" class="bg-sky-600 hover:bg-sky-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
+              📋 Exportar Lista
+            </button>
+            <button onclick="saveDeck()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
               Guardar Mazo
             </button>
-            <button onclick="clearDeck()" class="bg-rose-600/80 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition">
+            <button onclick="clearDeck()" class="bg-rose-600/80 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition">
               Limpiar
             </button>
           </div>
         </div>
-        <div id="deck-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
-          <p class="col-span-full text-slate-400 text-sm">Tu mazo está vacío.</p>
+
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-amber-400 font-bold mb-2">Main Deck</h3>
+          <div id="deck-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+            <p class="col-span-full text-slate-400 text-xs">Tu Main Deck está vacío.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-sky-400 font-bold mb-2">Side Deck (Máx. 15)</h3>
+          <div id="side-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+            <p class="col-span-full text-slate-500 text-xs">Tu Side Deck está vacío.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-xs uppercase tracking-wider text-purple-400 font-bold mb-2">Fusion Deck</h3>
+          <div id="fusion-list" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2">
+            <p class="col-span-full text-slate-500 text-xs">Tu Fusion Deck está vacío.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -472,7 +530,6 @@
             </div>
           </div>
 
-          <!-- Cambiar nombre de duelista -->
           <div class="flex gap-2">
             <input id="profile-display-name" type="text" placeholder="Tu nombre o apodo de duelista..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
             <button onclick="saveProfile()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-4 py-2 rounded-lg text-sm transition">
@@ -480,7 +537,6 @@
             </button>
           </div>
 
-          <!-- Selector de Banners Exclusivos -->
           <div class="space-y-2">
             <h3 class="text-sm font-bold text-white">Banners Exclusivos de Yu-Gi-Oh!</h3>
             <div id="banners-grid" class="grid sm:grid-cols-2 gap-3"></div>
@@ -494,6 +550,17 @@
     </section>
 
   </main>
+
+  <!-- Modal para ver el mazo público del campeón -->
+  <div id="champ-deck-modal" class="hidden fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-champ-title" class="text-lg font-bold text-amber-400">Mazo del Campeón</h3>
+        <button onclick="document.getElementById('champ-deck-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <div id="modal-champ-body" class="text-xs text-slate-200 whitespace-pre-wrap font-mono bg-slate-950 p-4 rounded-xl border border-slate-800"></div>
+    </div>
+  </div>
 
   <script>
     // ==============================
@@ -539,21 +606,13 @@
       if (el) el.textContent = `🎲 ${Math.floor(Math.random() * 6) + 1}`;
     }
 
-    // Helpers seguros para localStorage (evita errores por Tracking Prevention)
+    // Helpers seguros para localStorage
     function safeGetItem(key, fallback) {
-      try {
-        const val = localStorage.getItem(key);
-        return val !== null ? val : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      try { const v = localStorage.getItem(key); return v !== null ? v : fallback; }
+      catch (e) { return fallback; }
     }
     function safeSetItem(key, value) {
-      try {
-        localStorage.setItem(key, value);
-      } catch (e) {
-        console.warn('localStorage bloqueado:', key);
-      }
+      try { localStorage.setItem(key, value); } catch (e) { console.warn('localStorage bloqueado:', key); }
     }
 
     // ==============================
@@ -580,7 +639,7 @@
       console.warn('Firebase bloqueado por el navegador (modo local activo):', err);
     }
 
-    // Catálogo de banners exclusivos según torneos ganados
+    // Banners exclusivos según torneos ganados
     const BANNERS = [
       { id: 'kuriboh', name: 'Kuriboh (Estándar)', req: 0, img: 'https://images.ygoprodeck.com/images/cards_cropped/40640057.jpg' },
       { id: 'dark_magician', name: 'Dark Magician (Estándar)', req: 0, img: 'https://images.ygoprodeck.com/images/cards_cropped/46986414.jpg' },
@@ -590,21 +649,48 @@
       { id: 'parrot_coutorrea', name: 'Parrot Dragon — COUTORREAAAAA!!! (10+ Torneos)', req: 10, tag: 'COUTORREAAAAA!!!', img: 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg' }
     ];
 
+    // Banlist Oficial GOAT Format (Abril 2005) - Principales cartas Limitadas (1) y Semi-limitadas (2)
+    const GOAT_LIMITED = new Set([
+      "black luster soldier - envoy of the beginning", "breaker the magical warrior",
+      "card destruction", "ceasefire", "change of heart", "confiscation",
+      "cyber jar", "dark hole", "delinquent duo", "exiled force", "exodia the forbidden one",
+      "forceful sentry", "graceful charity", "heavy storm", "imperial order",
+      "jinzo", "left arm of the forbidden one", "left leg of the forbidden one",
+      "magic cylinder", "magical scientist", "magician of faith", "mirror force",
+      "monster reborn", "morphing jar", "mystical space typhoon", "pot of greed",
+      "premature burial", "protector of the sanctuary", "raigeki", "reckless greed",
+      "right arm of the forbidden one", "right leg of the forbidden one", "ring of destruction",
+      "sangan", "sinister serpent", "snatch steal", "swords of revealing light",
+      "the forceful sentry", "torrential tribute", "tribe-infecting virus", "tsukuyomi",
+      "twin-headed behemoth", "united we stand", "witch of the black forest", "call of the haunted"
+    ]);
+    const GOAT_SEMI = new Set([
+      "abyss soldier", "book of moon", "creature swap", "deck devastation virus",
+      "emergency provisions", "good goblin housekeeping", "gravity bind", "level limit - area b",
+      "manticore of darkness", "marauding captain", "mirror wall", "night assailant",
+      "nobleman of crossout", "reinforcement of the army", "scapegoat", "upstart goblin",
+      "vampire lord"
+    ]);
+
     let currentUser = null;
     let userProfile = { displayName: '', banner: 'kuriboh', titles: 0, friends: [] };
     let myDeck = [];
+    let sideDeck = [];
+    let fusionDeck = [];
     let stats = { wins: 0, losses: 0 };
     let tournamentHostUid = null;
     let tournamentHostName = '';
     let tournamentPlayers = [];
     let pendingMatches = [];
     let tournamentHistory = [];
+    let currentPairings = [];
+    let playedPairs = [];
 
     function getBannerObj(bannerId) { return BANNERS.find(b => b.id === bannerId) || BANNERS[0]; }
     function getBannerImg(bannerId) { return getBannerObj(bannerId).img; }
 
     // ==============================
-    // 3. TORNEO PRESENCIAL Y ANFITRIÓN
+    // 3. TORNEO PRESENCIAL, SUIZAS Y ANFITRIÓN
     // ==============================
     async function saveTournamentCloud() {
       safeSetItem('goat_tournament_players', JSON.stringify(tournamentPlayers));
@@ -618,6 +704,8 @@
           players: tournamentPlayers,
           pendingMatches: pendingMatches,
           history: tournamentHistory,
+          pairings: currentPairings,
+          playedPairs: playedPairs,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
       } catch (err) { console.warn('No se pudo sincronizar torneo con Firestore:', err); }
@@ -634,6 +722,8 @@
             tournamentPlayers = data.players || [];
             pendingMatches = data.pendingMatches || [];
             tournamentHistory = data.history || [];
+            currentPairings = data.pairings || [];
+            playedPairs = data.playedPairs || [];
             renderTournamentUI();
             renderChampionsUI();
           }
@@ -669,7 +759,7 @@
 
       tournamentPlayers.push({
         id: 'p_' + Date.now(), uid: currentUser.uid, name: displayName, deck,
-        banner: userProfile.banner || 'kuriboh', wins: 0, losses: 0, draws: 0, points: 0
+        banner: userProfile.banner || 'kuriboh', wins: 0, losses: 0, draws: 0, points: 0, gameDiff: 0
       });
       deckInput.value = '';
       renderTournamentUI();
@@ -683,9 +773,62 @@
       if (tournamentPlayers.some(p => p.name.toLowerCase() === name.toLowerCase())) { alert('Ese duelista ya está inscrito.'); return; }
       tournamentPlayers.push({
         id: 'g_' + Date.now(), uid: null, name, deck: 'Invitado', banner: 'kuriboh',
-        wins: 0, losses: 0, draws: 0, points: 0
+        wins: 0, losses: 0, draws: 0, points: 0, gameDiff: 0
       });
       nameInput.value = '';
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+
+    // Generador de Rondas Suizas
+    function generateSwissRound() {
+      if (tournamentPlayers.length < 2) { alert('Necesitas al menos 2 jugadores para generar emparejamientos.'); return; }
+      const sorted = [...tournamentPlayers].sort((a, b) => b.points - a.points || (b.gameDiff || 0) - (a.gameDiff || 0) || Math.random() - 0.5);
+      const used = new Set();
+      const newPairings = [];
+
+      for (let i = 0; i < sorted.length; i++) {
+        const p1 = sorted[i];
+        if (used.has(p1.id)) continue;
+        let opp = null;
+        for (let j = i + 1; j < sorted.length; j++) {
+          const cand = sorted[j];
+          if (used.has(cand.id)) continue;
+          const pairKey = [p1.id, cand.id].sort().join('__');
+          if (!playedPairs.includes(pairKey)) { opp = cand; break; }
+        }
+        if (!opp) {
+          for (let j = i + 1; j < sorted.length; j++) {
+            if (!used.has(sorted[j].id)) { opp = sorted[j]; break; }
+          }
+        }
+        used.add(p1.id);
+        if (opp) {
+          used.add(opp.id);
+          const pairKey = [p1.id, opp.id].sort().join('__');
+          if (!playedPairs.includes(pairKey)) playedPairs.push(pairKey);
+          newPairings.push({ p1Name: p1.name, p1Id: p1.id, p2Name: opp.name, p2Id: opp.id, isBye: false });
+        } else {
+          newPairings.push({ p1Name: p1.name, p1Id: p1.id, p2Name: 'BYE (+3 pts)', p2Id: null, isBye: true });
+        }
+      }
+      currentPairings = newPairings;
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+
+    function applyBye(playerId) {
+      const p = tournamentPlayers.find(x => x.id === playerId);
+      if (!p) return;
+      p.wins++; p.points += 3; p.gameDiff = (p.gameDiff || 0) + 2;
+      currentPairings = currentPairings.filter(c => !(c.isBye && c.p1Id === playerId));
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+
+    function clearPairings() {
+      currentPairings = [];
+      playedPairs = [];
       renderTournamentUI();
       saveTournamentCloud();
     }
@@ -701,7 +844,7 @@
 
       pendingMatches.push({
         id: 'm_' + Date.now(), playerAId: pA.id, playerAName: pA.name,
-        playerBId: pB.id, playerBName: pB.name, score
+        playerBId: pB.id, playerBUid: pB.uid || null, playerBName: pB.name, score
       });
       renderTournamentUI();
       saveTournamentCloud();
@@ -711,11 +854,23 @@
       const idx = pendingMatches.findIndex(m => m.id === matchId);
       if (idx === -1) return;
       const match = pendingMatches[idx];
+      const isHost = currentUser && currentUser.uid === tournamentHostUid;
+      const isPlayerB = currentUser && match.playerBUid && currentUser.uid === match.playerBUid;
+
+      // Seguridad: si el oponente tiene cuenta y hay anfitrión, validar identidad
+      if (match.playerBUid && tournamentHostUid && !isHost && !isPlayerB) {
+        alert(`Solo ${match.playerBName} (con su cuenta) o el anfitrión pueden confirmar este match.`);
+        return;
+      }
+
       const pA = tournamentPlayers.find(p => p.id === match.playerAId);
       const pB = tournamentPlayers.find(p => p.id === match.playerBId);
       if (pA && pB) {
+        pA.gameDiff = pA.gameDiff || 0;
+        pB.gameDiff = pB.gameDiff || 0;
         if (match.score === '1-1') { pA.draws++; pB.draws++; pA.points += 1; pB.points += 1; }
-        else { pA.wins++; pA.points += 3; pB.losses++; }
+        else if (match.score === '2-0') { pA.wins++; pA.points += 3; pA.gameDiff += 2; pB.losses++; pB.gameDiff -= 2; }
+        else { pA.wins++; pA.points += 3; pA.gameDiff += 1; pB.losses++; pB.gameDiff -= 1; }
       }
       pendingMatches.splice(idx, 1);
       renderTournamentUI();
@@ -745,11 +900,17 @@
       const title = prompt(`¿Nombre del torneo? (Ganador: ${champ.name})`, defaultTitle);
       if (title === null) return;
 
+      let publicDeckText = '';
+      if (confirm('¿Quieres guardar tu lista de mazo actual en el Salón de Campeones para este torneo?')) {
+        publicDeckText = formatDeckAsText();
+      }
+
       const today = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
       tournamentHistory.unshift({
         id: 't_' + Date.now(), title: title.trim() || defaultTitle, date: today,
         winnerName: champ.name, winnerUid: champ.uid || null, winnerDeck: champ.deck,
-        winnerBanner: champ.banner || 'kuriboh', points: champ.points, playerCount: tournamentPlayers.length
+        winnerBanner: champ.banner || 'kuriboh', points: champ.points,
+        playerCount: tournamentPlayers.length, decklist: publicDeckText
       });
 
       if (champ.uid && db) {
@@ -765,8 +926,10 @@
         } catch (err) { console.error('Error sumando título:', err); }
       }
 
-      tournamentPlayers.forEach(p => { p.wins = 0; p.losses = 0; p.draws = 0; p.points = 0; });
+      tournamentPlayers.forEach(p => { p.wins = 0; p.losses = 0; p.draws = 0; p.points = 0; p.gameDiff = 0; });
       pendingMatches = [];
+      currentPairings = [];
+      playedPairs = [];
       tournamentHostUid = null;
       tournamentHostName = '';
       renderTournamentUI();
@@ -779,6 +942,8 @@
       if (!confirm('¿Limpiar jugadores y puntos del torneo actual? (El historial de campeones NO se borra)')) return;
       tournamentPlayers = [];
       pendingMatches = [];
+      currentPairings = [];
+      playedPairs = [];
       tournamentHostUid = null;
       tournamentHostName = '';
       renderTournamentUI();
@@ -803,6 +968,22 @@
         : `Anfitrión actual: ${tournamentHostName}` + (isHost ? ' (Tú)' : '');
       hostControls.classList.toggle('hidden', !isHost);
 
+      const pairingsBox = document.getElementById('pairings-box');
+      if (!currentPairings.length) {
+        pairingsBox.innerHTML = '<p class="col-span-full text-slate-500">Pulsa "Generar Siguiente Ronda" cuando todos estén inscritos.</p>';
+      } else {
+        pairingsBox.innerHTML = currentPairings.map((c, idx) => c.isBye ? `
+          <div class="bg-slate-950 border border-amber-500/40 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+            <span>Mesa ${idx + 1}: <strong>${c.p1Name}</strong> — <span class="text-amber-400">BYE</span></span>
+            <button onclick="applyBye('${c.p1Id}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-2 py-0.5 rounded text-[11px]">Dar +3 pts</button>
+          </div>
+        ` : `
+          <div class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+            <span>Mesa ${idx + 1}: <strong>${c.p1Name}</strong> <span class="text-amber-400">vs</span> <strong>${c.p2Name}</strong></span>
+          </div>
+        `).join('');
+      }
+
       const optionsHtml = count
         ? tournamentPlayers.map(p => `<option value="${p.id}">${p.name} (${p.deck})</option>`).join('')
         : '<option value="">Inscribe jugadores primero</option>';
@@ -813,7 +994,7 @@
 
       const pendingBox = document.getElementById('pending-matches-box');
       pendingBox.innerHTML = !pendingMatches.length ? '' :
-        `<p class="text-xs font-semibold text-amber-300">Pendientes de confirmación del oponente:</p>` +
+        `<p class="text-xs font-semibold text-amber-300">Pendientes de confirmación:</p>` +
         pendingMatches.map(m => `
           <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-amber-500/40 rounded-lg px-3 py-2 text-sm">
             <span><strong>${m.playerAName}</strong> vs <strong>${m.playerBName}</strong> — Marcador: <strong class="text-amber-400">${m.score}</strong></span>
@@ -825,12 +1006,14 @@
         `).join('');
 
       const tbody = document.getElementById('ranking-tbody');
-      if (!count) { tbody.innerHTML = '<tr><td colspan="8" class="px-3 py-4 text-center text-slate-400">Aún no hay duelistas inscritos.</td></tr>'; return; }
+      if (!count) { tbody.innerHTML = '<tr><td colspan="9" class="px-3 py-4 text-center text-slate-400">Aún no hay duelistas inscritos.</td></tr>'; return; }
 
-      const sorted = [...tournamentPlayers].sort((a, b) => b.points - a.points || b.wins - a.wins);
+      const sorted = [...tournamentPlayers].sort((a, b) => b.points - a.points || (b.gameDiff || 0) - (a.gameDiff || 0) || b.wins - a.wins);
       tbody.innerHTML = sorted.map((p, idx) => {
         const total = p.wins + p.losses + p.draws;
         const wr = total > 0 ? Math.round((p.wins / total) * 100) : 0;
+        const diff = p.gameDiff || 0;
+        const diffStr = diff > 0 ? `+${diff}` : `${diff}`;
         const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1;
         const isParrot = p.banner === 'parrot_coutorrea';
         return `
@@ -846,10 +1029,19 @@
             <td class="px-3 py-2 text-center text-emerald-400">${p.wins}</td>
             <td class="px-3 py-2 text-center text-rose-400">${p.losses}</td>
             <td class="px-3 py-2 text-center text-sky-400">${p.draws}</td>
+            <td class="px-3 py-2 text-center text-xs font-mono ${diff >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${diffStr}</td>
             <td class="px-3 py-2 text-center text-xs">${wr}%</td>
           </tr>
         `;
       }).join('');
+    }
+
+    function openChampDeckModal(idx) {
+      const t = tournamentHistory[idx];
+      if (!t || !t.decklist) return;
+      document.getElementById('modal-champ-title').textContent = `Mazo Campeón: ${t.winnerName} (${t.title})`;
+      document.getElementById('modal-champ-body').textContent = t.decklist;
+      document.getElementById('champ-deck-modal').classList.remove('hidden');
     }
 
     function renderChampionsUI() {
@@ -893,16 +1085,19 @@
         `;
       }).join('');
 
-      pastList.innerHTML = tournamentHistory.map(t => `
+      pastList.innerHTML = tournamentHistory.map((t, idx) => `
         <div class="relative overflow-hidden flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg px-4 py-3">
           <div class="absolute inset-0 bg-cover bg-center opacity-15" style="background-image:url('${getBannerImg(t.winnerBanner)}')"></div>
           <div class="relative z-10">
             <p class="font-semibold text-white">${t.title}</p>
             <p class="text-xs text-slate-300">${t.date} • ${t.playerCount || 4} jugadores</p>
           </div>
-          <div class="relative z-10 text-right">
-            <p class="text-sm font-bold text-amber-400">👑 ${t.winnerName}</p>
-            <p class="text-xs text-slate-300">${t.winnerDeck}</p>
+          <div class="relative z-10 flex items-center gap-3">
+            ${t.decklist ? `<button onclick="openChampDeckModal(${idx})" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-600 px-2.5 py-1 rounded-lg">Ver Mazo</button>` : ''}
+            <div class="text-right">
+              <p class="text-sm font-bold text-amber-400">👑 ${t.winnerName}</p>
+              <p class="text-xs text-slate-300">${t.winnerDeck}</p>
+            </div>
           </div>
         </div>
       `).join('');
@@ -944,11 +1139,9 @@
           return;
         }
         friends.push({
-          uid: friendDoc.id,
-          email: fData.email,
+          uid: friendDoc.id, email: fData.email,
           name: fData.displayName || fData.email.split('@')[0],
-          banner: fData.banner || 'kuriboh',
-          titles: fData.titles || 0
+          banner: fData.banner || 'kuriboh', titles: fData.titles || 0
         });
         userProfile.friends = friends;
         await db.collection('users').doc(currentUser.uid).set({ friends }, { merge: true });
@@ -966,15 +1159,13 @@
       userProfile.friends = (userProfile.friends || []).filter(f => f.uid !== uid);
       renderFriendsUI();
       if (currentUser && db) {
-        try {
-          await db.collection('users').doc(currentUser.uid).set({ friends: userProfile.friends }, { merge: true });
-        } catch (e) { console.warn(e); }
+        try { await db.collection('users').doc(currentUser.uid).set({ friends: userProfile.friends }, { merge: true }); }
+        catch (e) { console.warn(e); }
       }
     }
 
     function renderFriendsUI() {
-      const emailEl = document.getElementById('my-friend-email');
-      emailEl.textContent = currentUser ? currentUser.email : 'Inicia sesión';
+      document.getElementById('my-friend-email').textContent = currentUser ? currentUser.email : 'Inicia sesión';
       const list = document.getElementById('friends-list');
       const friends = userProfile.friends || [];
       if (!friends.length) {
@@ -1008,7 +1199,6 @@
       document.getElementById('profile-titles-count').textContent = userProfile.titles || 0;
       document.getElementById('profile-banner-preview').style.backgroundImage = `url('${getBannerImg(userProfile.banner)}')`;
       document.getElementById('profile-banner-tag').classList.toggle('hidden', userProfile.banner !== 'parrot_coutorrea');
-
       document.getElementById('duel-my-name').textContent = displayName;
       document.getElementById('duel-my-bg').style.backgroundImage = `url('${getBannerImg(userProfile.banner)}')`;
 
@@ -1109,6 +1299,8 @@
         if (doc.exists) {
           const data = doc.data();
           myDeck = data.deck || [];
+          sideDeck = data.sideDeck || [];
+          fusionDeck = data.fusionDeck || [];
           stats = data.stats || { wins: 0, losses: 0 };
           userProfile.displayName = data.displayName || '';
           userProfile.banner = data.banner || 'kuriboh';
@@ -1116,22 +1308,21 @@
           userProfile.friends = data.friends || [];
           if (data.deckName) document.getElementById('deck-name-input').value = data.deckName;
         }
-        renderDeck();
-        renderStats();
-        renderProfileUI();
-        renderFriendsUI();
+        renderDeck(); renderStats(); renderProfileUI(); renderFriendsUI();
       } catch (err) { console.error('Error cargando de Firestore:', err); }
     }
 
     async function saveCloudData() {
       const deckName = document.getElementById('deck-name-input').value.trim() || 'Goat Control';
       safeSetItem('goat_deck', JSON.stringify(myDeck));
+      safeSetItem('goat_side', JSON.stringify(sideDeck));
+      safeSetItem('goat_fusion', JSON.stringify(fusionDeck));
       safeSetItem('goat_deck_name', deckName);
       safeSetItem('goat_stats', JSON.stringify(stats));
       if (currentUser && db) {
         try {
           await db.collection('users').doc(currentUser.uid).set({
-            email: currentUser.email, deckName, deck: myDeck, stats,
+            email: currentUser.email, deckName, deck: myDeck, sideDeck, fusionDeck, stats,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
         } catch (err) { console.error('Error guardando en Firestore:', err); }
@@ -1141,6 +1332,8 @@
     function loadLocalData() {
       try {
         myDeck = JSON.parse(safeGetItem('goat_deck', '[]'));
+        sideDeck = JSON.parse(safeGetItem('goat_side', '[]'));
+        fusionDeck = JSON.parse(safeGetItem('goat_fusion', '[]'));
         stats = JSON.parse(safeGetItem('goat_stats', '{"wins":0,"losses":0}'));
         tournamentPlayers = JSON.parse(safeGetItem('goat_tournament_players', '[]'));
         pendingMatches = JSON.parse(safeGetItem('goat_pending_matches', '[]'));
@@ -1148,55 +1341,126 @@
         const savedName = safeGetItem('goat_deck_name', '');
         if (savedName) document.getElementById('deck-name-input').value = savedName;
       } catch (e) { console.warn('Error leyendo datos locales:', e); }
-      renderDeck();
-      renderStats();
-      renderTournamentUI();
-      renderChampionsUI();
-      renderFriendsUI();
+      renderDeck(); renderStats(); renderTournamentUI(); renderChampionsUI(); renderFriendsUI();
     }
 
     // ==============================
-    // 6. BUSCADOR Y MAZOS
+    // 6. BUSCADOR SOLO GOAT + BANLIST + EXPORTAR
     // ==============================
     async function searchCards() {
       const query = document.getElementById('card-search-input').value.trim();
       const resultsDiv = document.getElementById('search-results');
+      document.getElementById('banlist-msg').textContent = '';
       if (!query) return;
-      resultsDiv.innerHTML = '<p class="col-span-full text-slate-400 text-sm">Buscando cartas...</p>';
+      resultsDiv.innerHTML = '<p class="col-span-full text-slate-400 text-sm">Buscando cartas GOAT...</p>';
       try {
-        const res = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(query)}`);
+        const res = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?format=goat&fname=${encodeURIComponent(query)}`);
         const data = await res.json();
-        const cards = (data.data || []).slice(0, 15);
-        if (!cards.length) { resultsDiv.innerHTML = '<p class="col-span-full text-slate-400 text-sm">No se encontraron cartas.</p>'; return; }
+        const cards = (data.data || []).slice(0, 30);
+        if (!cards.length) { resultsDiv.innerHTML = '<p class="col-span-full text-slate-400 text-sm">No se encontraron cartas legales en GOAT.</p>'; return; }
         resultsDiv.innerHTML = '';
         cards.forEach(card => {
           const img = card.card_images?.[0]?.image_url_small || '';
+          const isFusion = (card.type || '').toLowerCase().includes('fusion');
+          const lowerName = card.name.toLowerCase();
+          const badge = GOAT_LIMITED.has(lowerName)
+            ? '<span class="absolute top-1 left-1 bg-rose-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">LIM 1</span>'
+            : GOAT_SEMI.has(lowerName)
+              ? '<span class="absolute top-1 left-1 bg-amber-500 text-slate-950 text-[9px] font-bold px-1.5 py-0.5 rounded">SEMI 2</span>'
+              : '';
           const div = document.createElement('div');
-          div.className = 'bg-slate-950 border border-slate-800 rounded-lg p-2 flex flex-col items-center text-center hover:border-amber-400 transition cursor-pointer';
-          div.innerHTML = `<img src="${img}" alt="${card.name}" class="w-full rounded mb-1.5" loading="lazy" /><p class="text-xs font-medium line-clamp-2 mb-1">${card.name}</p><button class="mt-auto text-[11px] bg-amber-500 text-slate-950 font-semibold px-2 py-0.5 rounded w-full">+ Agregar</button>`;
-          div.onclick = () => addCardToDeck({ name: card.name, img });
+          div.className = 'relative bg-slate-950 border border-slate-800 rounded-lg p-2 flex flex-col items-center text-center hover:border-amber-400 transition cursor-pointer';
+          div.innerHTML = `${badge}<img src="${img}" alt="${card.name}" class="w-full rounded mb-1.5" loading="lazy" /><p class="text-xs font-medium line-clamp-2 mb-1">${card.name}</p><button class="mt-auto text-[11px] bg-amber-500 text-slate-950 font-semibold px-2 py-0.5 rounded w-full">+ Agregar</button>`;
+          div.onclick = () => addCardToDeck({ name: card.name, img, isFusion });
           resultsDiv.appendChild(div);
         });
       } catch (err) {
-        resultsDiv.innerHTML = '<p class="col-span-full text-rose-400 text-sm">No se encontró ninguna carta con ese nombre.</p>';
+        resultsDiv.innerHTML = '<p class="col-span-full text-rose-400 text-sm">No se encontró ninguna carta legal en GOAT con ese nombre.</p>';
       }
     }
-    function addCardToDeck(card) { if (myDeck.length >= 60) return; myDeck.push(card); renderDeck(); }
-    function removeCardFromDeck(index) { myDeck.splice(index, 1); renderDeck(); }
-    function renderDeck() {
-      const list = document.getElementById('deck-list');
-      document.getElementById('deck-count').textContent = myDeck.length;
-      if (!myDeck.length) { list.innerHTML = '<p class="col-span-full text-slate-400 text-sm">Tu mazo está vacío.</p>'; return; }
-      list.innerHTML = '';
-      myDeck.forEach((card, idx) => {
-        const div = document.createElement('div');
-        div.className = 'relative bg-slate-950 border border-slate-800 rounded p-1 text-center group';
-        div.innerHTML = `<img src="${card.img}" alt="${card.name}" class="w-full rounded" /><p class="text-[10px] truncate mt-1">${card.name}</p><button onclick="removeCardFromDeck(${idx})" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-5 h-5 text-xs font-bold opacity-0 group-hover:opacity-100 transition">×</button>`;
-        list.appendChild(div);
-      });
+
+    function addCardToDeck(card) {
+      const msg = document.getElementById('banlist-msg');
+      msg.textContent = '';
+      const target = card.isFusion ? 'fusion' : document.getElementById('add-deck-target').value;
+      const lowerName = card.name.toLowerCase();
+      const totalCopies = [...myDeck, ...sideDeck, ...fusionDeck].filter(c => c.name.toLowerCase() === lowerName).length;
+      const maxCopies = GOAT_LIMITED.has(lowerName) ? 1 : (GOAT_SEMI.has(lowerName) ? 2 : 3);
+
+      if (totalCopies >= maxCopies) {
+        msg.textContent = `⚠️ Banlist GOAT: "${card.name}" solo permite máximo ${maxCopies} copia(s) entre Main y Side.`;
+        return;
+      }
+      if (target === 'main') {
+        if (myDeck.length >= 60) { msg.textContent = 'El Main Deck ya llegó al máximo de 60 cartas.'; return; }
+        myDeck.push(card);
+      } else if (target === 'side') {
+        if (sideDeck.length >= 15) { msg.textContent = 'El Side Deck ya llegó al máximo de 15 cartas.'; return; }
+        sideDeck.push(card);
+      } else {
+        fusionDeck.push(card);
+      }
+      renderDeck();
     }
+
+    function removeCardFrom(listName, idx) {
+      if (listName === 'main') myDeck.splice(idx, 1);
+      else if (listName === 'side') sideDeck.splice(idx, 1);
+      else fusionDeck.splice(idx, 1);
+      renderDeck();
+    }
+
+    function renderDeckSection(elId, arr, listName, emptyText) {
+      const el = document.getElementById(elId);
+      if (!arr.length) { el.innerHTML = `<p class="col-span-full text-slate-500 text-xs">${emptyText}</p>`; return; }
+      el.innerHTML = arr.map((card, idx) => `
+        <div class="relative bg-slate-950 border border-slate-800 rounded p-1 text-center group">
+          <img src="${card.img}" alt="${card.name}" class="w-full rounded" />
+          <p class="text-[10px] truncate mt-1">${card.name}</p>
+          <button onclick="removeCardFrom('${listName}', ${idx})" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-5 h-5 text-xs font-bold opacity-0 group-hover:opacity-100 transition">×</button>
+        </div>
+      `).join('');
+    }
+
+    function renderDeck() {
+      document.getElementById('deck-count').textContent = myDeck.length;
+      document.getElementById('side-count').textContent = sideDeck.length;
+      document.getElementById('fusion-count').textContent = fusionDeck.length;
+      renderDeckSection('deck-list', myDeck, 'main', 'Tu Main Deck está vacío.');
+      renderDeckSection('side-list', sideDeck, 'side', 'Tu Side Deck está vacío.');
+      renderDeckSection('fusion-list', fusionDeck, 'fusion', 'Tu Fusion Deck está vacío.');
+    }
+
+    function countCardsText(arr) {
+      const counts = {};
+      arr.forEach(c => { counts[c.name] = (counts[c.name] || 0) + 1; });
+      return Object.entries(counts).map(([name, qty]) => `${qty}x ${name}`).join('\n');
+    }
+
+    function formatDeckAsText() {
+      const name = document.getElementById('deck-name-input').value.trim() || 'Mazo GOAT';
+      let txt = `=== ${name} (GOAT Format) ===\n\n`;
+      txt += `[MAIN DECK - ${myDeck.length}]\n${countCardsText(myDeck) || '(vacío)'}\n`;
+      if (sideDeck.length) txt += `\n[SIDE DECK - ${sideDeck.length}]\n${countCardsText(sideDeck)}\n`;
+      if (fusionDeck.length) txt += `\n[FUSION DECK - ${fusionDeck.length}]\n${countCardsText(fusionDeck)}\n`;
+      return txt;
+    }
+
+    function exportDeckText() {
+      const txt = formatDeckAsText();
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => alert('¡Lista copiada al portapapeles! Ya puedes pegarla en WhatsApp o DuelingBook.'));
+      } else {
+        prompt('Copia tu lista de mazo:', txt);
+      }
+    }
+
     async function saveDeck() { await saveCloudData(); alert(currentUser ? '¡Mazo guardado en la nube!' : 'Mazo guardado en este dispositivo.'); }
-    function clearDeck() { if (!confirm('¿Seguro que quieres vaciar tu mazo?')) return; myDeck = []; renderDeck(); saveCloudData(); }
+    function clearDeck() {
+      if (!confirm('¿Seguro que quieres vaciar Main, Side y Fusion Deck?')) return;
+      myDeck = []; sideDeck = []; fusionDeck = [];
+      renderDeck(); saveCloudData();
+    }
 
     // ==============================
     // 7. ESTADÍSTICAS PERSONALES
@@ -1213,7 +1477,7 @@
     function resetStats() { if (!confirm('¿Reiniciar victorias y derrotas?')) return; stats = { wins: 0, losses: 0 }; renderStats(); saveCloudData(); }
 
     // ==============================
-    // 8. ARENA DE DUELO ONLINE P2P
+    // 8. ARENA DE DUELO ONLINE P2P + LINK DIRECTO
     // ==============================
     let peer = null, conn = null, myLP = 8000, oppLP = 8000;
 
@@ -1241,9 +1505,22 @@
       peer.on('open', id => {
         document.getElementById('my-peer-id').textContent = id;
         document.getElementById('p2p-status').textContent = 'Estado: Esperando oponente...';
+        document.getElementById('btn-copy-invite').classList.remove('hidden');
       });
       peer.on('connection', connection => { conn = connection; setupConnection(); });
     }
+
+    function copyInviteLink() {
+      const id = document.getElementById('my-peer-id').textContent.trim();
+      if (!id || id === '—') return;
+      const url = `${window.location.origin}${window.location.pathname}?sala=${encodeURIComponent(id)}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => alert('¡Enlace directo copiado! Mándaselo a tu amigo por WhatsApp.'));
+      } else {
+        prompt('Copia este enlace:', url);
+      }
+    }
+
     function joinDuelRoom() {
       if (typeof Peer === 'undefined') { alert('No se pudo cargar PeerJS.'); return; }
       const targetId = document.getElementById('join-peer-id').value.trim();
@@ -1251,6 +1528,7 @@
       peer = new Peer();
       peer.on('open', () => { conn = peer.connect(targetId); setupConnection(); });
     }
+
     function setupConnection() {
       conn.on('open', () => {
         document.getElementById('p2p-status').textContent = 'Estado: ¡Conectado al duelo!';
@@ -1278,6 +1556,7 @@
         }
       });
     }
+
     function changeLP(who, amount) {
       if (who === 'me') {
         myLP = Math.max(0, myLP + amount);
@@ -1303,15 +1582,13 @@
     }
     function duelFlipCoin() {
       const res = Math.random() < 0.5 ? 'CARA' : 'CRUZ';
-      const myName = userProfile.displayName || 'P1';
-      const msg = `${myName} lanzó una moneda: 🪙 ${res}`;
+      const msg = `${userProfile.displayName || 'P1'} lanzó una moneda: 🪙 ${res}`;
       addChatLine('Arena', msg);
       if (conn && conn.open) conn.send({ type: 'action', message: msg });
     }
     function duelRollDice() {
       const res = Math.floor(Math.random() * 6) + 1;
-      const myName = userProfile.displayName || 'P1';
-      const msg = `${myName} tiró un dado: 🎲 ${res}`;
+      const msg = `${userProfile.displayName || 'P1'} tiró un dado: 🎲 ${res}`;
       addChatLine('Arena', msg);
       if (conn && conn.open) conn.send({ type: 'action', message: msg });
     }
@@ -1330,6 +1607,14 @@
       p.innerHTML = `<strong class="text-amber-400">${sender}:</strong> ${text}`;
       box.appendChild(p);
       box.scrollTop = box.scrollHeight;
+    }
+
+    // Auto-conectar si vienen de un enlace ?sala=goat-1234
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomParam = urlParams.get('sala');
+    if (roomParam) {
+      switchTab('duel');
+      document.getElementById('join-peer-id').value = roomParam;
     }
 
     // Inicializar
