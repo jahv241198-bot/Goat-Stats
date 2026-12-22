@@ -26,7 +26,6 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
 
-  <!-- Barra de navegación optimizada para móvil y escritorio -->
   <nav class="bg-slate-900/95 backdrop-blur border-b border-slate-800 sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -51,12 +50,10 @@
 
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-5 space-y-6">
 
-    <!-- ===================================== -->
-    <!-- SECCIÓN: TORNEO PRESENCIAL Y RANKING  -->
-    <!-- ===================================== -->
+    <!-- TORNEO -->
     <section id="section-tournament" class="space-y-5">
       <div id="last-champion-banner" class="hidden relative overflow-hidden border border-amber-500/60 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 bg-slate-900">
-        <div id="last-champ-bg" class="absolute inset-0 bg-cover bg-center opacity-30"></div>
+        <div id="last-champ-bg" class="absolute inset-0 bg-cover bg-center opacity-35"></div>
         <div class="relative z-10 flex items-center gap-3">
           <span class="text-3xl">👑</span>
           <div>
@@ -65,7 +62,7 @@
             <p id="last-champ-meta" class="text-xs text-slate-200">—</p>
           </div>
         </div>
-        <button onclick="switchTab('hall')" class="relative z-10 text-xs bg-amber-500 text-slate-950 font-bold px-3 py-2 rounded-lg">Historial</button>
+        <button onclick="switchTab('hall')" class="relative z-10 text-xs bg-amber-500 text-slate-950 font-bold px-3 py-2 rounded-lg">Ranking Campeones</button>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
@@ -90,7 +87,7 @@
         </div>
 
         <div id="admin-points-box" class="hidden pt-3 border-t border-slate-800 flex flex-wrap items-center gap-2">
-          <span class="text-xs text-amber-300 font-semibold">Dar puntos de torneo:</span>
+          <span class="text-xs text-amber-300 font-semibold">Dar puntos de tienda:</span>
           <input id="admin-points-email" type="email" placeholder="Correo del jugador" class="flex-1 min-w-[180px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs" />
           <input id="admin-points-amount" type="number" value="150" min="10" max="2000" class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs" />
           <button onclick="adminGrantPoints()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-lg text-xs">+ Enviar Pts</button>
@@ -143,7 +140,7 @@
           <h2 class="text-base font-bold text-amber-400">🏆 Ranking del Torneo</h2>
           <div id="host-controls" class="hidden flex flex-wrap gap-2">
             <select id="winner-select" class="bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1.5 text-xs"></select>
-            <button onclick="crownChampionAndFinish()" class="text-xs bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg">👑 Finalizar y Dar Punto</button>
+            <button onclick="crownChampionAndFinish()" class="text-xs bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg">👑 Finalizar y Premiar Podio</button>
             <button onclick="resetTournamentData()" class="text-xs bg-rose-900/70 text-rose-200 px-3 py-1.5 rounded-lg">Limpiar Ronda</button>
           </div>
         </div>
@@ -165,16 +162,14 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- SECCIÓN: SALÓN DE CAMPEONES           -->
-    <!-- ===================================== -->
+    <!-- SALÓN DE CAMPEONES (RANKING DE CAMPEONATOS) -->
     <section id="section-hall" class="hidden space-y-5">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
-        <h2 class="text-lg font-bold text-amber-400 mb-3">👑 Tabla Histórica</h2>
+        <h2 class="text-lg font-bold text-amber-400 mb-3">👑 Ranking de Campeones (1 Punto por Torneo Ganado)</h2>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
             <thead class="text-xs uppercase bg-slate-950 text-slate-400">
-              <tr><th class="px-3 py-2">#</th><th class="px-3 py-2">Duelista</th><th class="px-3 py-2 text-center">Títulos</th><th class="px-3 py-2">Mazo</th></tr>
+              <tr><th class="px-3 py-2">#</th><th class="px-3 py-2">Duelista</th><th class="px-3 py-2 text-center">Pts Campeón</th><th class="px-3 py-2">Mazo</th></tr>
             </thead>
             <tbody id="titles-tbody" class="divide-y divide-slate-800"></tbody>
           </table>
@@ -186,9 +181,7 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- SECCIÓN: DUELO ONLINE (DB + FASES)    -->
-    <!-- ===================================== -->
+    <!-- DUELO ONLINE -->
     <section id="section-duel" class="hidden space-y-3">
       <div id="duel-invites-box" class="hidden bg-emerald-950/70 border border-emerald-500/60 rounded-xl p-3 space-y-2">
         <p class="text-xs font-bold text-emerald-300">⚔️ Solicitudes de Duelo Recibidas:</p>
@@ -244,7 +237,7 @@
             <input id="custom-lp-amount" type="number" min="1" placeholder="LP exactos" class="w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono" />
             <button onclick="applyExactLP(-1)" class="px-2.5 py-1.5 bg-rose-700 rounded-lg text-xs font-bold">-LP</button>
             <button onclick="applyExactLP(1)" class="px-2.5 py-1.5 bg-emerald-700 rounded-lg text-xs font-bold">+LP</button>
-            <button onclick="halveLP('me')" class="px-2.5 py-1.5 bg-amber-600 rounded-lg text-xs font-bold">÷2</button>
+            <button onclick="halveLP()" class="px-2.5 py-1.5 bg-amber-600 rounded-lg text-xs font-bold">÷2</button>
             <button onclick="resetLP()" class="px-2.5 py-1.5 bg-slate-800 rounded-lg text-xs">↺ 8000</button>
           </div>
 
@@ -328,9 +321,7 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- SECCIÓN: CALCULADORA / MESA RÁPIDA    -->
-    <!-- ===================================== -->
+    <!-- MESA RÁPIDA -->
     <section id="section-calc" class="hidden space-y-4">
       <div class="grid md:grid-cols-3 gap-4">
         <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 text-center">
@@ -355,9 +346,7 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- SECCIÓN: TIENDA ROTATIVA (5 / 12H)    -->
-    <!-- ===================================== -->
+    <!-- TIENDA ROTATIVA -->
     <section id="section-shop" class="hidden space-y-5">
       <div class="bg-slate-900 border border-amber-500/40 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -378,9 +367,7 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- SECCIÓN: AMIGOS                       -->
-    <!-- ===================================== -->
+    <!-- AMIGOS -->
     <section id="section-friends" class="hidden space-y-5">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -396,9 +383,7 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- SECCIÓN: MAZOS (.YDK + BANLIST)       -->
-    <!-- ===================================== -->
+    <!-- MAZOS -->
     <section id="section-deck" class="hidden space-y-5">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap gap-2">
@@ -430,21 +415,17 @@
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- SECCIÓN: STATS                        -->
-    <!-- ===================================== -->
+    <!-- STATS -->
     <section id="section-stats" class="hidden">
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-        <div class="bg-slate-950 p-4 rounded-lg"><p class="text-xs text-amber-400">Títulos</p><p id="stat-titles" class="text-2xl font-bold text-amber-400">0</p></div>
+        <div class="bg-slate-950 p-4 rounded-lg"><p class="text-xs text-amber-400">Pts Campeón</p><p id="stat-titles" class="text-2xl font-bold text-amber-400">0</p></div>
         <div class="bg-slate-950 p-4 rounded-lg"><p class="text-xs text-slate-400">Victorias</p><p id="stat-wins" class="text-2xl font-bold text-emerald-400">0</p></div>
         <div class="bg-slate-950 p-4 rounded-lg"><p class="text-xs text-slate-400">Derrotas</p><p id="stat-losses" class="text-2xl font-bold text-rose-400">0</p></div>
         <div class="bg-slate-950 p-4 rounded-lg"><p class="text-xs text-slate-400">Winrate</p><p id="stat-winrate" class="text-2xl font-bold text-sky-400">0%</p></div>
       </div>
     </section>
 
-    <!-- ===================================== -->
-    <!-- SECCIÓN: CUENTA, INVENTARIO Y BUZÓN   -->
-    <!-- ===================================== -->
+    <!-- CUENTA -->
     <section id="section-account" class="hidden space-y-5">
       <div class="max-w-3xl mx-auto bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-5">
         <div id="auth-logged-out" class="space-y-3">
@@ -459,12 +440,12 @@
 
         <div id="auth-logged-in" class="hidden space-y-5">
           <div id="profile-card-frame" class="relative overflow-hidden rounded-xl border border-amber-500/40 h-32 flex items-end p-4 bg-slate-950">
-            <div id="profile-banner-preview" class="absolute inset-0 bg-cover bg-center opacity-70"></div>
+            <div id="profile-banner-preview" class="absolute inset-0 bg-cover bg-center opacity-75"></div>
             <div class="relative z-10 flex items-center gap-3">
               <img id="profile-pin-preview" class="hidden w-10 h-10 rounded-full object-cover border-2 border-amber-400 shadow-lg" alt="" />
               <div>
                 <p id="profile-name-preview" class="text-xl font-bold text-white">Duelista</p>
-                <p class="text-xs text-amber-300">Pts: <span id="profile-points">500</span> • Títulos: <span id="profile-titles-count">0</span> • <span id="user-email-display"></span></p>
+                <p class="text-xs text-amber-300">Pts: <span id="profile-points">500</span> • Pts Campeón: <span id="profile-titles-count">0</span> • <span id="user-email-display"></span></p>
               </div>
             </div>
           </div>
@@ -498,9 +479,25 @@
   </main>
 
   <script>
+    const $ = (id) => document.getElementById(id);
     const ADMIN_EMAILS = ["jahv241198@gmail.com", "honesakrxis@gmail.com"];
     const CARD_BACK_IMG = 'https://images.ygoprodeck.com/images/cards/back_high.jpg';
     const POINT_CODES = { "COUTORREA500": 500, "GOAT2026": 250 };
+
+    const CHAMPION_BANNERS = {
+      banner_champion_goat: {
+        id: 'banner_champion_goat',
+        type: 'banner',
+        name: 'Banner Campeón GOAT (BLS)',
+        img: 'https://images.ygoprodeck.com/images/cards_cropped/72989439.jpg'
+      },
+      banner_coutorrea_dynasty: {
+        id: 'banner_coutorrea_dynasty',
+        type: 'banner',
+        name: 'Banner Dinastía COUTORREA (Parrot Dragon - 10 Torneos)',
+        img: 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg'
+      }
+    };
 
     const SHOP_CATALOG = [
       { id: 'mat_goat_field', type: 'mat', rarity: 'legendary', name: 'Tapete Goat Valley', price: 520, weight: 8, img: 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg' },
@@ -517,13 +514,14 @@
       { id: 'banner_goat', type: 'banner', rarity: 'common', name: 'Banner Goat Clásico', price: 150, weight: 40, img: 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg' }
     ];
 
+    const ALL_ITEMS = [...SHOP_CATALOG, ...Object.values(CHAMPION_BANNERS)];
+
     let auth = null, db = null, currentUser = null;
     let userProfile = {
-      displayName: '', banner: 'kuriboh', customBannerUrl: '',
+      displayName: '', banner: 'banner_goat', customBannerUrl: '',
       mat: '', sleeve: '', pin: '', frame: '',
       titles: 0, points: 500, claimedBonus: false, redeemedCodes: [],
-      inventory: ['banner_goat'], friends: [],
-      duelStreaks: {}
+      inventory: ['banner_goat'], friends: [], duelStreaks: {}
     };
 
     let myDeck = [], sideDeck = [], fusionDeck = [], stats = { wins: 0, losses: 0 };
@@ -534,11 +532,12 @@
     function safeGetItem(k, f) { try { const v = localStorage.getItem(k); return v ?? f; } catch { return f; } }
     function safeSetItem(k, v) { try { localStorage.setItem(k, v); } catch {} }
     function isUserAdmin() { return !!(currentUser?.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase())); }
+    function findItem(id) { return ALL_ITEMS.find(x => x.id === id) || null; }
 
     function switchTab(tab) {
       ['tournament','hall','duel','calc','shop','friends','deck','stats','account'].forEach(t => {
-        document.getElementById(`section-${t}`)?.classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tab-${t}`);
+        $(`section-${t}`)?.classList.toggle('hidden', t !== tab);
+        const btn = $(`tab-${t}`);
         if (btn) btn.className = `shrink-0 px-3 py-2 rounded-lg text-xs font-semibold ${t === tab ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-200'}`;
       });
     }
@@ -560,12 +559,12 @@
     } catch (e) { console.warn(e); }
 
     let timerSeconds = 2400, timerInterval = null;
-    const updTimer = () => { const el = document.getElementById('round-timer'); if (el) el.textContent = `${String(Math.floor(timerSeconds/60)).padStart(2,'0')}:${String(timerSeconds%60).padStart(2,'0')}`; };
+    const updTimer = () => { if ($('round-timer')) $('round-timer').textContent = `${String(Math.floor(timerSeconds/60)).padStart(2,'0')}:${String(timerSeconds%60).padStart(2,'0')}`; };
     function startTimer() { if (!timerInterval) timerInterval = setInterval(() => { if (timerSeconds > 0) { timerSeconds--; updTimer(); } }, 1000); }
     function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
     function resetTimer() { pauseTimer(); timerSeconds = 2400; updTimer(); }
-    function flipCoin() { document.getElementById('coin-result').textContent = `🪙 ${Math.random() < 0.5 ? 'CARA' : 'CRUZ'}`; }
-    function rollDice() { document.getElementById('dice-result').textContent = `🎲 ${Math.floor(Math.random()*6)+1}`; }
+    function flipCoin() { if ($('coin-result')) $('coin-result').textContent = `🪙 ${Math.random() < 0.5 ? 'CARA' : 'CRUZ'}`; }
+    function rollDice() { if ($('dice-result')) $('dice-result').textContent = `🎲 ${Math.floor(Math.random()*6)+1}`; }
 
     function seededRandom(seed) { let x = Math.sin(seed) * 10000; return x - Math.floor(x); }
     function getShopRotation() {
@@ -573,28 +572,30 @@
       const period = Math.floor(Date.now() / (12 * 60 * 60 * 1000));
       let hash = period;
       for (let i = 0; i < uid.length; i++) hash = (hash * 31 + uid.charCodeAt(i)) % 999983;
-      const pool = SHOP_CATALOG.map((item, idx) => ({ item, score: seededRandom(hash + idx * 17) * (item.weight / 10) })).sort((a, b) => b.score - a.score);
+      const pool = SHOP_CATALOG.map((item, idx) => ({ item, score: seededRandom(hash + idx * 17) * ((item.weight || 10) / 10) })).sort((a, b) => b.score - a.score);
       const remH = Math.max(0, Math.ceil(((period + 1) * 12 * 60 * 60 * 1000 - Date.now()) / 3600000));
       return { items: pool.slice(0, 5).map(p => p.item), remH };
     }
 
     function renderShopUI() {
       const { items, remH } = getShopRotation();
-      document.getElementById('shop-points-display').textContent = userProfile.points ?? 500;
-      document.getElementById('shop-timer-text').textContent = `5 objetos • Cambia en ~${remH}h • Bono inicial: 500 pts`;
+      if ($('shop-points-display')) $('shop-points-display').textContent = userProfile.points ?? 500;
+      if ($('shop-timer-text')) $('shop-timer-text').textContent = `5 objetos • Cambia en ~${remH}h • Bono inicial: 500 pts`;
       const rarityBadge = { common: 'bg-slate-700 text-slate-200', normal: 'bg-sky-800 text-sky-200', legendary: 'bg-amber-500 text-slate-950' };
-      document.getElementById('shop-items-grid').innerHTML = items.map(it => {
-        const owned = (userProfile.inventory || []).includes(it.id);
-        return `<div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2">
-          <img src="${it.img}" class="w-full h-24 object-cover rounded-lg" />
-          <div>
-            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${rarityBadge[it.rarity] || ''}">${it.rarity}</span>
-            <p class="text-sm font-bold text-white mt-1">${it.name}</p>
-            <p class="text-xs text-amber-400 font-mono">${it.price} pts</p>
-          </div>
-          <button onclick="buyShopItem('${it.id}')" ${owned ? 'disabled' : ''} class="w-full py-2 rounded-lg text-xs font-bold ${owned ? 'bg-slate-800 text-emerald-400' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${owned ? '✓ Comprado' : 'Comprar'}</button>
-        </div>`;
-      }).join('');
+      if ($('shop-items-grid')) {
+        $('shop-items-grid').innerHTML = items.map(it => {
+          const owned = (userProfile.inventory || []).includes(it.id);
+          return `<div class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col justify-between gap-2">
+            <img src="${it.img}" class="w-full h-24 object-cover rounded-lg" alt="${it.name}" />
+            <div>
+              <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${rarityBadge[it.rarity] || ''}">${it.rarity}</span>
+              <p class="text-sm font-bold text-white mt-1">${it.name}</p>
+              <p class="text-xs text-amber-400 font-mono">${it.price} pts</p>
+            </div>
+            <button onclick="buyShopItem('${it.id}')" ${owned ? 'disabled' : ''} class="w-full py-2 rounded-lg text-xs font-bold ${owned ? 'bg-slate-800 text-emerald-400' : 'bg-amber-500 hover:bg-amber-400 text-slate-950'}">${owned ? '✓ Comprado' : 'Comprar'}</button>
+          </div>`;
+        }).join('');
+      }
     }
 
     async function buyShopItem(id) {
@@ -610,13 +611,14 @@
     }
 
     async function redeemPointsCode() {
-      const code = document.getElementById('redeem-code-input').value.trim().toUpperCase();
+      const input = $('redeem-code-input');
+      const code = (input?.value || '').trim().toUpperCase();
       const pts = POINT_CODES[code];
       if (!pts) { alert('Código inválido.'); return; }
       if ((userProfile.redeemedCodes || []).includes(code)) { alert('Ya canjeaste este código.'); return; }
       userProfile.redeemedCodes = [...(userProfile.redeemedCodes || []), code];
       userProfile.points = (userProfile.points ?? 500) + pts;
-      document.getElementById('redeem-code-input').value = '';
+      if (input) input.value = '';
       renderShopUI(); renderProfileUI();
       await saveProfile();
       alert(`✅ ¡Canjeaste ${code} (+${pts} pts)!`);
@@ -630,12 +632,12 @@
     }
 
     function applyCosmeticsToDuel() {
-      const matObj = SHOP_CATALOG.find(x => x.id === userProfile.mat);
-      const matEl = document.getElementById('duel-mat-container');
+      const matObj = findItem(userProfile.mat);
+      const matEl = $('duel-mat-container');
       if (matEl) matEl.style.backgroundImage = matObj ? `linear-gradient(rgba(2,6,23,0.72),rgba(2,6,23,0.72)),url('${matObj.img}')` : '';
-      applyFrameClass(document.getElementById('duel-my-frame'), userProfile.frame);
-      const pinObj = SHOP_CATALOG.find(x => x.id === userProfile.pin);
-      const pinEl = document.getElementById('duel-my-pin');
+      applyFrameClass($('duel-my-frame'), userProfile.frame);
+      const pinObj = findItem(userProfile.pin);
+      const pinEl = $('duel-my-pin');
       if (pinEl) {
         if (pinObj) { pinEl.src = pinObj.img; pinEl.classList.remove('hidden'); }
         else pinEl.classList.add('hidden');
@@ -644,44 +646,46 @@
 
     function renderProfileUI() {
       const name = userProfile.displayName || currentUser?.email?.split('@')[0] || 'Duelista';
-      document.getElementById('profile-name-preview').textContent = name;
-      document.getElementById('profile-points').textContent = userProfile.points ?? 500;
-      document.getElementById('profile-titles-count').textContent = userProfile.titles || 0;
-      const bannerImg = userProfile.customBannerUrl || SHOP_CATALOG.find(x => x.id === userProfile.banner)?.img || 'https://images.ygoprodeck.com/images/cards_cropped/40640057.jpg';
-      document.getElementById('profile-banner-preview').style.backgroundImage = `url('${bannerImg}')`;
-      applyFrameClass(document.getElementById('profile-card-frame'), userProfile.frame);
-      const pinObj = SHOP_CATALOG.find(x => x.id === userProfile.pin);
-      const pinPreview = document.getElementById('profile-pin-preview');
+      if ($('profile-name-preview')) $('profile-name-preview').textContent = name;
+      if ($('profile-points')) $('profile-points').textContent = userProfile.points ?? 500;
+      if ($('profile-titles-count')) $('profile-titles-count').textContent = userProfile.titles || 0;
+      const bannerImg = userProfile.customBannerUrl || findItem(userProfile.banner)?.img || 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg';
+      if ($('profile-banner-preview')) $('profile-banner-preview').style.backgroundImage = `url('${bannerImg}')`;
+      applyFrameClass($('profile-card-frame'), userProfile.frame);
+      const pinObj = findItem(userProfile.pin);
+      const pinPreview = $('profile-pin-preview');
       if (pinPreview) {
         if (pinObj) { pinPreview.src = pinObj.img; pinPreview.classList.remove('hidden'); }
         else pinPreview.classList.add('hidden');
       }
       const inv = userProfile.inventory || [];
-      document.getElementById('inventory-grid').innerHTML = inv.length ? inv.map(id => {
-        const it = SHOP_CATALOG.find(x => x.id === id) || { id, name: id, type: 'banner' };
-        const equipped = userProfile[it.type] === id;
-        return `<div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 flex items-center justify-between text-xs">
-          <span><strong>${it.name}</strong> <span class="text-slate-400">(${it.type})</span></span>
-          <button onclick="equipItem('${it.type}','${id}')" class="px-2.5 py-1 rounded ${equipped ? 'bg-emerald-600' : 'bg-slate-800'}">${equipped ? 'Equipado' : 'Equipar'}</button>
-        </div>`;
-      }).join('') : '<p class="text-xs text-slate-400">Compra objetos en la Tienda.</p>';
+      if ($('inventory-grid')) {
+        $('inventory-grid').innerHTML = inv.length ? inv.map(id => {
+          const it = findItem(id) || { id, name: id, type: 'banner' };
+          const equipped = userProfile[it.type] === id;
+          return `<div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 flex items-center justify-between text-xs">
+            <span><strong>${it.name}</strong> <span class="text-slate-400">(${it.type})</span></span>
+            <button onclick="equipItem('${it.type}','${id}')" class="px-2.5 py-1 rounded ${equipped ? 'bg-emerald-600' : 'bg-slate-800'}">${equipped ? 'Equipado' : 'Equipar'}</button>
+          </div>`;
+        }).join('') : '<p class="text-xs text-slate-400">Compra objetos en la Tienda.</p>';
+      }
     }
 
     async function equipItem(type, id) { userProfile[type] = id; renderProfileUI(); applyCosmeticsToDuel(); await saveProfile(); }
-    function applyCustomBannerUrl() { const u = document.getElementById('custom-banner-url').value.trim(); if (!u.startsWith('http')) return; userProfile.customBannerUrl = u; userProfile.banner = 'custom'; renderProfileUI(); saveProfile(); }
+    function applyCustomBannerUrl() { const u = ($('custom-banner-url')?.value || '').trim(); if (!u.startsWith('http')) return; userProfile.customBannerUrl = u; userProfile.banner = 'custom'; renderProfileUI(); saveProfile(); }
     function uploadCustomBannerFile(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { userProfile.customBannerUrl = ev.target.result; userProfile.banner = 'custom'; renderProfileUI(); saveProfile(); }; r.readAsDataURL(f); }
 
     async function sendBugReport() {
-      const txt = document.getElementById('bug-report-text').value.trim(); if (!txt) return;
+      const txt = ($('bug-report-text')?.value || '').trim(); if (!txt) return;
       if (db) { try { await db.collection('bug_reports').add({ email: currentUser?.email || 'anon', text: txt, createdAt: Date.now() }); } catch {} }
       window.location.href = `mailto:jahv241198@gmail.com?subject=${encodeURIComponent('GOAT Stats - Reporte')}&body=${encodeURIComponent(txt)}`;
-      document.getElementById('bug-report-text').value = '';
+      if ($('bug-report-text')) $('bug-report-text').value = '';
     }
 
     async function adminGrantPoints() {
       if (!isUserAdmin() || !db) return;
-      const email = document.getElementById('admin-points-email').value.trim().toLowerCase();
-      const amt = parseInt(document.getElementById('admin-points-amount').value, 10) || 0;
+      const email = ($('admin-points-email')?.value || '').trim().toLowerCase();
+      const amt = parseInt($('admin-points-amount')?.value || '0', 10) || 0;
       if (!email || amt <= 0) return;
       const snap = await db.collection('users').where('email', '==', email).limit(1).get();
       if (snap.empty) { alert('Usuario no encontrado.'); return; }
@@ -690,10 +694,10 @@
     }
 
     async function addFriend() {
-      const email = document.getElementById('add-friend-input').value.trim().toLowerCase();
+      const email = ($('add-friend-input')?.value || '').trim().toLowerCase();
       if (!currentUser || !db || !email) return;
       const snap = await db.collection('users').where('email', '==', email).limit(1).get();
-      if (snap.empty) { document.getElementById('friend-msg').textContent = 'No encontrado.'; return; }
+      if (snap.empty) { if ($('friend-msg')) $('friend-msg').textContent = 'No encontrado.'; return; }
       const d = snap.docs[0]; const list = userProfile.friends || [];
       if (!list.some(x => x.uid === d.id)) list.push({ uid: d.id, email: d.data().email, name: d.data().displayName || email.split('@')[0] });
       userProfile.friends = list; await saveProfile(); renderFriendsUI();
@@ -701,9 +705,10 @@
 
     async function sendDuelInvite(friendUid, friendName) {
       if (!currentUser || !db) return;
-      const roomCode = document.getElementById('my-peer-id').textContent.trim();
+      const peerEl = $('my-peer-id');
+      const roomCode = (peerEl?.textContent || '').trim();
       const code = roomCode && roomCode !== '—' ? roomCode : ('goat-' + Math.floor(1000 + Math.random()*9000));
-      if (roomCode === '—') document.getElementById('my-peer-id').textContent = code;
+      if (peerEl && roomCode === '—') peerEl.textContent = code;
       await db.collection('duel_invites').add({ fromUid: currentUser.uid, fromName: userProfile.displayName || currentUser.email.split('@')[0], toUid: friendUid, roomCode: code, createdAt: Date.now() });
       alert(`⚔️ Solicitud enviada a ${friendName} (Sala: ${code}).`); switchTab('duel');
     }
@@ -711,43 +716,48 @@
     function listenDuelInvites() {
       if (!db || !currentUser) return;
       db.collection('duel_invites').where('toUid', '==', currentUser.uid).onSnapshot(snap => {
-        const box = document.getElementById('duel-invites-box'), list = document.getElementById('duel-invites-list');
+        const box = $('duel-invites-box'), list = $('duel-invites-list');
         const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-        box.classList.toggle('hidden', !docs.length);
-        list.innerHTML = docs.map(inv => `<button onclick="acceptDuelInvite('${inv.id}','${inv.roomCode}')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Aceptar reto de ${inv.fromName} (${inv.roomCode})</button>`).join('');
+        box?.classList.toggle('hidden', !docs.length);
+        if (list) list.innerHTML = docs.map(inv => `<button onclick="acceptDuelInvite('${inv.id}','${inv.roomCode}')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Aceptar reto de ${inv.fromName} (${inv.roomCode})</button>`).join('');
       });
     }
 
-    async function acceptDuelInvite(id, code) { document.getElementById('join-peer-id').value = code; joinDuelRoom(); if (db) await db.collection('duel_invites').doc(id).delete().catch(() => {}); }
+    async function acceptDuelInvite(id, code) { if ($('join-peer-id')) $('join-peer-id').value = code; joinDuelRoom(); if (db) await db.collection('duel_invites').doc(id).delete().catch(() => {}); }
 
     function renderFriendsUI() {
-      document.getElementById('my-friend-email').textContent = currentUser?.email || 'Inicia sesión';
-      document.getElementById('friends-list').innerHTML = (userProfile.friends || []).map(f => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2"><p class="font-bold text-sm">${f.name}</p><p class="text-[11px] text-slate-400">${f.email}</p><button onclick="sendDuelInvite('${f.uid}','${f.name}')" class="w-full bg-sky-600 py-1.5 rounded-lg text-xs font-bold">⚔️ Enviar Solicitud de Duelo</button></div>`).join('') || '<p class="text-xs text-slate-400">Sin amigos aún.</p>';
+      if ($('my-friend-email')) $('my-friend-email').textContent = currentUser?.email || 'Inicia sesión';
+      if ($('friends-list')) {
+        $('friends-list').innerHTML = (userProfile.friends || []).map(f => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2"><p class="font-bold text-sm">${f.name}</p><p class="text-[11px] text-slate-400">${f.email}</p><button onclick="sendDuelInvite('${f.uid}','${f.name}')" class="w-full bg-sky-600 py-1.5 rounded-lg text-xs font-bold">⚔️ Enviar Solicitud de Duelo</button></div>`).join('') || '<p class="text-xs text-slate-400">Sin amigos aún.</p>';
+      }
     }
 
     if (auth) {
       auth.onAuthStateChanged(async u => {
         currentUser = u;
-        document.getElementById('auth-logged-out').classList.toggle('hidden', !!u);
-        document.getElementById('auth-logged-in').classList.toggle('hidden', !u);
-        document.getElementById('admin-points-box')?.classList.toggle('hidden', !isUserAdmin());
+        $('auth-logged-out')?.classList.toggle('hidden', !!u);
+        $('auth-logged-in')?.classList.toggle('hidden', !u);
+        $('admin-points-box')?.classList.toggle('hidden', !isUserAdmin());
         if (u) {
-          document.getElementById('user-email-display').textContent = u.email;
-          document.getElementById('global-sync-badge').textContent = isUserAdmin() ? 'Admin' : 'Nube';
+          if ($('user-email-display')) $('user-email-display').textContent = u.email;
+          if ($('global-sync-badge')) $('global-sync-badge').textContent = isUserAdmin() ? 'Admin' : 'Nube';
           await loadCloudData(); listenDuelInvites();
+        } else {
+          if ($('global-sync-badge')) $('global-sync-badge').textContent = 'Local';
         }
         renderTournamentUI(); renderShopUI(); renderFriendsUI();
       });
     }
-    async function registerUser() { try { await auth.createUserWithEmailAndPassword(authEmail.value.trim(), authPassword.value); } catch (e) { authMessage.textContent = e.message; } }
-    async function loginUser() { try { await auth.signInWithEmailAndPassword(authEmail.value.trim(), authPassword.value); } catch (e) { authMessage.textContent = e.message; } }
+    async function registerUser() { try { await auth.createUserWithEmailAndPassword(($('auth-email')?.value || '').trim(), $('auth-password')?.value || ''); } catch (e) { if ($('auth-message')) $('auth-message').textContent = e.message; } }
+    async function loginUser() { try { await auth.signInWithEmailAndPassword(($('auth-email')?.value || '').trim(), $('auth-password')?.value || ''); } catch (e) { if ($('auth-message')) $('auth-message').textContent = e.message; } }
     function logoutUser() { auth?.signOut(); }
 
     async function loadCloudData() {
       if (!currentUser || !db) return;
       const doc = await db.collection('users').doc(currentUser.uid).get();
       if (doc.exists) {
-        const d = doc.data(); userProfile = { ...userProfile, ...d };
+        const d = doc.data();
+        userProfile = { ...userProfile, ...d, inventory: Array.from(new Set(['banner_goat', ...(d.inventory || [])])) };
         myDeck = d.deck || []; sideDeck = d.sideDeck || []; fusionDeck = d.fusionDeck || []; stats = d.stats || { wins: 0, losses: 0 };
       } else { userProfile.points = 500; userProfile.claimedBonus = true; await saveProfile(); }
       renderDeck(); renderStats(); renderProfileUI(); renderShopUI(); renderFriendsUI(); applyCosmeticsToDuel();
@@ -755,7 +765,7 @@
 
     async function saveProfile() {
       if (!currentUser || !db) return;
-      const n = document.getElementById('profile-display-name').value.trim(); if (n) userProfile.displayName = n;
+      const n = ($('profile-display-name')?.value || '').trim(); if (n) userProfile.displayName = n;
       await db.collection('users').doc(currentUser.uid).set({ email: currentUser.email, ...userProfile, deck: myDeck, sideDeck, fusionDeck, stats }, { merge: true });
     }
 
@@ -771,26 +781,28 @@
 
     function createDuelRoom() {
       peer = new Peer('goat-' + Math.floor(1000 + Math.random()*9000));
-      peer.on('open', id => { myPeerId.textContent = id; btnCopyInvite.classList.remove('hidden'); spectatorRoomInput.value = id; });
+      peer.on('open', id => { if ($('my-peer-id')) $('my-peer-id').textContent = id; $('btn-copy-invite')?.classList.remove('hidden'); if ($('spectator-room-input')) $('spectator-room-input').value = id; });
       peer.on('connection', c => { conn = c; setupConn(); });
     }
-    function copyInviteLink() { navigator.clipboard?.writeText(`${location.origin}${location.pathname}?sala=${myPeerId.textContent}`); }
-    function joinDuelRoom() { const target = joinPeerId.value.trim(); if (!target) return; spectatorRoomInput.value = target; peer = new Peer(); peer.on('open', () => { conn = peer.connect(target); setupConn(); }); }
+    function copyInviteLink() { navigator.clipboard?.writeText(`${location.origin}${location.pathname}?sala=${$('my-peer-id')?.textContent || ''}`); }
+    function joinDuelRoom() { const target = ($('join-peer-id')?.value || '').trim(); if (!target) return; if ($('spectator-room-input')) $('spectator-room-input').value = target; peer = new Peer(); peer.on('open', () => { conn = peer.connect(target); setupConn(); }); }
 
     function setupConn() {
       conn.on('open', () => {
-        p2pStatus.textContent = 'Estado: ¡Conectado!'; duelFinished = false;
+        if ($('p2p-status')) $('p2p-status').textContent = 'Estado: ¡Conectado!'; duelFinished = false;
         conn.send({ type: 'profile', uid: currentUser?.uid || null, name: userProfile.displayName || 'P1', frame: userProfile.frame || '', pin: userProfile.pin || '' });
         syncBoard();
       });
       conn.on('data', d => {
         if (d.type === 'profile') {
-          oppUid = d.uid; duelOppName.textContent = `${d.name} (P2)`;
-          applyFrameClass(duelOppFrame, d.frame);
-          const oppPinObj = SHOP_CATALOG.find(x => x.id === d.pin);
-          if (oppPinObj) { duelOppPin.src = oppPinObj.img; duelOppPin.classList.remove('hidden'); }
-          else duelOppPin.classList.add('hidden');
-        } else if (d.type === 'lp') { oppLP = d.value; oppLp.textContent = oppLP; }
+          oppUid = d.uid; if ($('duel-opp-name')) $('duel-opp-name').textContent = `${d.name} (P2)`;
+          applyFrameClass($('duel-opp-frame'), d.frame);
+          const oppPinObj = findItem(d.pin);
+          if ($('duel-opp-pin')) {
+            if (oppPinObj) { $('duel-opp-pin').src = oppPinObj.img; $('duel-opp-pin').classList.remove('hidden'); }
+            else $('duel-opp-pin').classList.add('hidden');
+          }
+        } else if (d.type === 'lp') { oppLP = d.value; if ($('opp-lp')) $('opp-lp').textContent = oppLP; }
         else if (d.type === 'phase') { currentPhase = d.phase; addChatLine('Fase', `Rival en ${d.phase}`); }
         else if (d.type === 'board') { oppBoard = d.board; renderDuelBoard(); }
         else if (d.type === 'target') { highlightSlot(d.zone, d.slot, false); addChatLine('🎯 Objetivo', `El rival seleccionó una carta en ${d.zone.toUpperCase()} #${d.slot+1}`); }
@@ -800,18 +812,18 @@
       });
     }
 
-    function showAlert(msg) { const el = document.getElementById('duel-alert-banner'); el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 3500); }
-    function highlightSlot(zone, slot, isMine) { const el = document.getElementById(`${isMine ? 'my' : 'opp'}-${zone}-slot-${slot}`); if (!el) return; el.classList.add('selected-target'); setTimeout(() => el.classList.remove('selected-target'), 2200); }
+    function showAlert(msg) { const el = $('duel-alert-banner'); if (!el) return; el.textContent = msg; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 3500); }
+    function highlightSlot(zone, slot, isMine) { const el = $(`${isMine ? 'my' : 'opp'}-${zone}-slot-${slot}`); if (!el) return; el.classList.add('selected-target'); setTimeout(() => el.classList.remove('selected-target'), 2200); }
     function sendChainSignal(kind) { if (conn?.open) conn.send({ type: 'chain', kind }); }
 
     function applyExactLP(sign) {
-      const val = parseInt(document.getElementById('custom-lp-amount').value, 10); if (!val || val <= 0) return;
-      myLP = Math.max(0, myLP + sign * val); document.getElementById('my-lp').textContent = myLP;
+      const val = parseInt($('custom-lp-amount')?.value || '0', 10); if (!val || val <= 0) return;
+      myLP = Math.max(0, myLP + sign * val); if ($('my-lp')) $('my-lp').textContent = myLP;
       if (conn?.open) conn.send({ type: 'lp', value: myLP });
       if (myLP === 0 && !duelFinished) endDuelMatch(false, 'rival');
     }
-    function halveLP() { myLP = Math.floor(myLP/2); document.getElementById('my-lp').textContent = myLP; if (conn?.open) conn.send({ type: 'lp', value: myLP }); }
-    function resetLP() { myLP = 8000; oppLP = 8000; document.getElementById('my-lp').textContent = 8000; document.getElementById('opp-lp').textContent = 8000; duelFinished = false; }
+    function halveLP() { myLP = Math.floor(myLP/2); if ($('my-lp')) $('my-lp').textContent = myLP; if (conn?.open) conn.send({ type: 'lp', value: myLP }); }
+    function resetLP() { myLP = 8000; oppLP = 8000; if ($('my-lp')) $('my-lp').textContent = 8000; if ($('opp-lp')) $('opp-lp').textContent = 8000; duelFinished = false; }
 
     async function endDuelMatch(fromRemote, winnerHint) {
       if (duelFinished) return; duelFinished = true;
@@ -850,11 +862,23 @@
     function millCardsPrompt() { const n = parseInt(prompt('¿Cuántas cartas millear del tope?', '3'), 10) || 0; for (let i = 0; i < n && myBoard.deck.length; i++) myBoard.gy.push(myBoard.deck.pop()); addChatLine('Mill', `Enviaste ${n} cartas al Cementerio.`); renderDuelBoard(); syncBoard(); }
     function spawnTokenPrompt() { const slot = myBoard.monsters.findIndex(x => x === null); if (slot === -1) return; const name = prompt('Nombre del Token:', 'Sheep Token') || 'Token'; myBoard.monsters[slot] = { name, img: 'https://images.ygoprodeck.com/images/cards_cropped/40640057.jpg', pos: 'atk', faceDown: false, counters: 0, isToken: true }; renderDuelBoard(); syncBoard(); }
 
+    function openZoneModal(zone) {
+      const list = myBoard[zone] || [];
+      if ($('duel-modal-title')) $('duel-modal-title').textContent = `Zona: ${zone.toUpperCase()} (${list.length})`;
+      if ($('duel-modal-body')) {
+        $('duel-modal-body').innerHTML = list.length
+          ? list.map((c, i) => `<div class="flex items-center justify-between bg-slate-950 p-2 rounded border border-slate-800 text-xs"><div class="flex items-center gap-2"><img src="${c.img}" class="w-9 h-12 object-cover rounded"/><span>${c.name}</span></div><button onclick="zoneToHand('${zone}',${i})" class="bg-sky-600 px-2 py-1 rounded font-bold">A Mano</button></div>`).join('')
+          : '<p class="text-xs text-slate-400">Zona vacía.</p>';
+      }
+      $('duel-card-modal')?.classList.remove('hidden');
+    }
+    function zoneToHand(zone, i) { const [c] = myBoard[zone].splice(i, 1); if (c) myBoard.hand.push(c); closeDuelModal(); renderDuelBoard(); syncBoard(); }
+
     function openHandModal(i) {
       const c = myBoard.hand[i]; if (!c) return;
-      duelModalTitle.textContent = c.name;
-      duelModalBody.innerHTML = `<img src="${c.img}" class="w-48 mx-auto rounded-xl border border-slate-700 mb-3" /><div class="grid grid-cols-2 gap-2 text-xs"><button onclick="playHand(${i},'m','atk',false)" class="bg-emerald-600 py-2 rounded font-bold">⚔️ Ataque</button><button onclick="playHand(${i},'m','def',false)" class="bg-sky-600 py-2 rounded font-bold">🛡️ Defensa</button><button onclick="playHand(${i},'m','def',true)" class="bg-slate-700 py-2 rounded font-bold">⬇ Set M</button><button onclick="playHand(${i},'st','atk',false)" class="bg-purple-600 py-2 rounded font-bold">✦ Activar M/T</button><button onclick="playHand(${i},'st','atk',true)" class="bg-slate-700 py-2 rounded font-bold">⬇ Set M/T</button><button onclick="playHand(${i},'gy','atk',false)" class="bg-amber-700 py-2 rounded font-bold">🪦 Cementerio</button></div>`;
-      duelCardModal.classList.remove('hidden');
+      if ($('duel-modal-title')) $('duel-modal-title').textContent = c.name;
+      if ($('duel-modal-body')) $('duel-modal-body').innerHTML = `<img src="${c.img}" class="w-48 mx-auto rounded-xl border border-slate-700 mb-3" /><div class="grid grid-cols-2 gap-2 text-xs"><button onclick="playHand(${i},'m','atk',false)" class="bg-emerald-600 py-2 rounded font-bold">⚔️ Ataque</button><button onclick="playHand(${i},'m','def',false)" class="bg-sky-600 py-2 rounded font-bold">🛡️ Defensa</button><button onclick="playHand(${i},'m','def',true)" class="bg-slate-700 py-2 rounded font-bold">⬇ Set M</button><button onclick="playHand(${i},'st','atk',false)" class="bg-purple-600 py-2 rounded font-bold">✦ Activar M/T</button><button onclick="playHand(${i},'st','atk',true)" class="bg-slate-700 py-2 rounded font-bold">⬇ Set M/T</button><button onclick="playHand(${i},'gy','atk',false)" class="bg-amber-700 py-2 rounded font-bold">🪦 Cementerio</button></div>`;
+      $('duel-card-modal')?.classList.remove('hidden');
     }
 
     function playHand(i, zone, pos, faceDown) {
@@ -866,19 +890,19 @@
 
     function openFieldModal(zone, slot) {
       const arr = zone === 'm' ? myBoard.monsters : myBoard.st; const c = arr[slot]; if (!c) return;
-      duelModalTitle.textContent = `${c.name} (Contadores: ${c.counters || 0})`;
-      duelModalBody.innerHTML = `<img src="${c.img}" class="w-48 mx-auto rounded-xl border border-slate-700 mb-3" /><div class="grid grid-cols-2 gap-2 text-xs"><button onclick="targetSlot('${zone}',${slot})" class="bg-rose-600 py-2 rounded font-bold">🎯 Seleccionar Objetivo</button><button onclick="modCounter('${zone}',${slot},1)" class="bg-amber-500 text-slate-950 py-2 rounded font-bold">+1 Contador</button><button onclick="modCounter('${zone}',${slot},-1)" class="bg-slate-700 py-2 rounded font-bold">-1 Contador</button><button onclick="flipSlot('${zone}',${slot})" class="bg-sky-600 py-2 rounded font-bold">🔄 Voltear</button><button onclick="toGY('${zone}',${slot})" class="col-span-2 bg-rose-900 py-2 rounded font-bold">🪦 Al Cementerio</button></div>`;
-      duelCardModal.classList.remove('hidden');
+      if ($('duel-modal-title')) $('duel-modal-title').textContent = `${c.name} (Contadores: ${c.counters || 0})`;
+      if ($('duel-modal-body')) $('duel-modal-body').innerHTML = `<img src="${c.img}" class="w-48 mx-auto rounded-xl border border-slate-700 mb-3" /><div class="grid grid-cols-2 gap-2 text-xs"><button onclick="targetSlot('${zone}',${slot})" class="bg-rose-600 py-2 rounded font-bold">🎯 Seleccionar Objetivo</button><button onclick="modCounter('${zone}',${slot},1)" class="bg-amber-500 text-slate-950 py-2 rounded font-bold">+1 Contador</button><button onclick="modCounter('${zone}',${slot},-1)" class="bg-slate-700 py-2 rounded font-bold">-1 Contador</button><button onclick="flipSlot('${zone}',${slot})" class="bg-sky-600 py-2 rounded font-bold">🔄 Voltear</button><button onclick="toGY('${zone}',${slot})" class="col-span-2 bg-rose-900 py-2 rounded font-bold">🪦 Al Cementerio</button></div>`;
+      $('duel-card-modal')?.classList.remove('hidden');
     }
 
     function targetSlot(zone, slot) { highlightSlot(zone, slot, true); if (conn?.open) conn.send({ type: 'target', zone, slot }); closeDuelModal(); }
     function modCounter(zone, slot, d) { const c = (zone === 'm' ? myBoard.monsters : myBoard.st)[slot]; c.counters = Math.max(0, (c.counters || 0) + d); closeDuelModal(); renderDuelBoard(); syncBoard(); }
     function flipSlot(zone, slot) { const c = (zone === 'm' ? myBoard.monsters : myBoard.st)[slot]; c.faceDown = !c.faceDown; closeDuelModal(); renderDuelBoard(); syncBoard(); }
     function toGY(zone, slot) { const arr = zone === 'm' ? myBoard.monsters : myBoard.st; const c = arr[slot]; if (!c.isToken) myBoard.gy.push(c); arr[slot] = null; closeDuelModal(); renderDuelBoard(); syncBoard(); }
-    function closeDuelModal() { duelCardModal.classList.add('hidden'); }
+    function closeDuelModal() { $('duel-card-modal')?.classList.add('hidden'); }
 
     function renderZone(arr, isMine, zone) {
-      const sleeveObj = isMine ? SHOP_CATALOG.find(x => x.id === userProfile.sleeve) : null;
+      const sleeveObj = isMine ? findItem(userProfile.sleeve) : null;
       return arr.map((c, i) => {
         const id = `${isMine ? 'my' : 'opp'}-${zone}-slot-${i}`;
         if (!c) return `<div id="${id}" class="h-24 rounded-lg border border-dashed border-slate-700 bg-slate-950/60 flex items-center justify-center text-[10px] text-slate-600">${zone.toUpperCase()}</div>`;
@@ -889,74 +913,197 @@
     }
 
     function renderDuelBoard() {
-      myMZones.innerHTML = renderZone(myBoard.monsters, true, 'm'); myStZones.innerHTML = renderZone(myBoard.st, true, 'st');
-      oppMZones.innerHTML = renderZone(oppBoard.monsters, false, 'm'); oppStZones.innerHTML = renderZone(oppBoard.st, false, 'st');
-      myDeckCount.textContent = myBoard.deck.length; myHandCount.textContent = myBoard.hand.length; myGyCount.textContent = myBoard.gy.length; myFusionCount.textContent = myBoard.fusion.length; myBanishCount.textContent = myBoard.banish.length;
-      oppDeckCount.textContent = oppBoard.deckCount; oppHandCount.textContent = oppBoard.handCount; oppGyCount.textContent = oppBoard.gyCount; oppBanishCount.textContent = oppBoard.banishCount;
-      myHandArea.innerHTML = myBoard.hand.map((c,i) => `<button onclick="openHandModal(${i})" class="shrink-0 w-20 bg-slate-950 border border-slate-700 rounded-lg p-1"><img src="${c.img}" class="w-full rounded"/><p class="text-[9px] truncate">${c.name}</p></button>`).join('');
+      if ($('my-m-zones')) $('my-m-zones').innerHTML = renderZone(myBoard.monsters, true, 'm');
+      if ($('my-st-zones')) $('my-st-zones').innerHTML = renderZone(myBoard.st, true, 'st');
+      if ($('opp-m-zones')) $('opp-m-zones').innerHTML = renderZone(oppBoard.monsters, false, 'm');
+      if ($('opp-st-zones')) $('opp-st-zones').innerHTML = renderZone(oppBoard.st, false, 'st');
+      if ($('my-deck-count')) $('my-deck-count').textContent = myBoard.deck.length;
+      if ($('my-hand-count')) $('my-hand-count').textContent = myBoard.hand.length;
+      if ($('my-gy-count')) $('my-gy-count').textContent = myBoard.gy.length;
+      if ($('my-fusion-count')) $('my-fusion-count').textContent = myBoard.fusion.length;
+      if ($('my-banish-count')) $('my-banish-count').textContent = myBoard.banish.length;
+      if ($('opp-deck-count')) $('opp-deck-count').textContent = oppBoard.deckCount;
+      if ($('opp-hand-count')) $('opp-hand-count').textContent = oppBoard.handCount;
+      if ($('opp-gy-count')) $('opp-gy-count').textContent = oppBoard.gyCount;
+      if ($('opp-banish-count')) $('opp-banish-count').textContent = oppBoard.banishCount;
+      if ($('my-hand-area')) $('my-hand-area').innerHTML = myBoard.hand.map((c,i) => `<button onclick="openHandModal(${i})" class="shrink-0 w-20 bg-slate-950 border border-slate-700 rounded-lg p-1"><img src="${c.img}" class="w-full rounded"/><p class="text-[9px] truncate">${c.name}</p></button>`).join('');
     }
 
     let specUnsub = null;
-    function listenSpectatorChat() { const room = spectatorRoomInput.value.trim(); if (!db || !room) return; if (specUnsub) specUnsub(); specUnsub = db.collection('spectator_chats').doc(room).collection('msgs').orderBy('ts').limitToLast(30).onSnapshot(snap => { spectatorChat.innerHTML = snap.docs.map(d => `<p><strong class="text-sky-400">${d.data().who}:</strong> ${d.data().text}</p>`).join(''); spectatorChat.scrollTop = spectatorChat.scrollHeight; }); }
-    async function sendSpectatorChat() { const room = spectatorRoomInput.value.trim(), txt = spectatorInput.value.trim(); if (!db || !room || !txt) return; await db.collection('spectator_chats').doc(room).collection('msgs').add({ who: userProfile.displayName || 'Espectador', text: txt, ts: Date.now() }); spectatorInput.value = ''; }
-    function sendChat() { const m = chatInput.value.trim(); if (!m) return; addChatLine('Tú', m); conn?.open && conn.send({ type:'chat', sender: userProfile.displayName || 'Rival', message: m }); chatInput.value=''; }
-    function addChatLine(s,t) { const p = document.createElement('p'); p.innerHTML = `<strong class="text-amber-400">${s}:</strong> ${t}`; duelChat.appendChild(p); duelChat.scrollTop = duelChat.scrollHeight; }
+    function listenSpectatorChat() { const room = ($('spectator-room-input')?.value || '').trim(); if (!db || !room) return; if (specUnsub) specUnsub(); specUnsub = db.collection('spectator_chats').doc(room).collection('msgs').orderBy('ts').limitToLast(30).onSnapshot(snap => { if (!$('spectator-chat')) return; $('spectator-chat').innerHTML = snap.docs.map(d => `<p><strong class="text-sky-400">${d.data().who}:</strong> ${d.data().text}</p>`).join(''); $('spectator-chat').scrollTop = $('spectator-chat').scrollHeight; }); }
+    async function sendSpectatorChat() { const room = ($('spectator-room-input')?.value || '').trim(), txt = ($('spectator-input')?.value || '').trim(); if (!db || !room || !txt) return; await db.collection('spectator_chats').doc(room).collection('msgs').add({ who: userProfile.displayName || 'Espectador', text: txt, ts: Date.now() }); if ($('spectator-input')) $('spectator-input').value = ''; }
+    function sendChat() { const m = ($('chat-input')?.value || '').trim(); if (!m) return; addChatLine('Tú', m); conn?.open && conn.send({ type:'chat', sender: userProfile.displayName || 'Rival', message: m }); if ($('chat-input')) $('chat-input').value=''; }
+    function addChatLine(s,t) { const box = $('duel-chat'); if (!box) return; const p = document.createElement('p'); p.innerHTML = `<strong class="text-amber-400">${s}:</strong> ${t}`; box.appendChild(p); box.scrollTop = box.scrollHeight; }
 
-    async function searchCards() { const q = cardSearchInput.value.trim(); if (!q) return; const d = await (await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?format=goat&fname=${encodeURIComponent(q)}`)).json(); searchResults.innerHTML = (d.data || []).slice(0,24).map(c => `<div onclick="addCard(${c.id},'${c.name.replace(/'/g,"")}','${c.card_images?.[0]?.image_url_small||''}',${(c.type||'').toLowerCase().includes('fusion')})" class="bg-slate-950 p-1.5 rounded border border-slate-800 cursor-pointer text-center"><img src="${c.card_images?.[0]?.image_url_small||''}" class="w-full rounded"/><p class="text-[10px] truncate mt-1">${c.name}</p></div>`).join(''); }
-    function addCard(id,name,img,isFusion) { const t = isFusion ? 'fusion' : addDeckTarget.value; if (t==='main') myDeck.push({id,name,img}); else if (t==='side') sideDeck.push({id,name,img}); else fusionDeck.push({id,name,img}); renderDeck(); }
-    function renderDeck() { deckCount.textContent = myDeck.length; sideCount.textContent = sideDeck.length; fusionCount.textContent = fusionDeck.length; deckList.innerHTML = myDeck.map((c,i)=>`<div onclick="myDeck.splice(${i},1);renderDeck()" class="cursor-pointer"><img src="${c.img}" class="w-full rounded"/></div>`).join(''); sideList.innerHTML = sideDeck.map((c,i)=>`<div onclick="sideDeck.splice(${i},1);renderDeck()" class="cursor-pointer"><img src="${c.img}" class="w-full rounded"/></div>`).join(''); fusionList.innerHTML = fusionDeck.map((c,i)=>`<div onclick="fusionDeck.splice(${i},1);renderDeck()" class="cursor-pointer"><img src="${c.img}" class="w-full rounded"/></div>`).join(''); }
+    async function searchCards() { const q = ($('card-search-input')?.value || '').trim(); if (!q) return; const d = await (await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?format=goat&fname=${encodeURIComponent(q)}`)).json(); if ($('search-results')) $('search-results').innerHTML = (d.data || []).slice(0,24).map(c => `<div onclick="addCard(${c.id},'${c.name.replace(/'/g,"")}','${c.card_images?.[0]?.image_url_small||''}',${(c.type||'').toLowerCase().includes('fusion')})" class="bg-slate-950 p-1.5 rounded border border-slate-800 cursor-pointer text-center"><img src="${c.card_images?.[0]?.image_url_small||''}" class="w-full rounded"/><p class="text-[10px] truncate mt-1">${c.name}</p></div>`).join(''); }
+    function addCard(id,name,img,isFusion) { const t = isFusion ? 'fusion' : ($('add-deck-target')?.value || 'main'); if (t==='main') myDeck.push({id,name,img}); else if (t==='side') sideDeck.push({id,name,img}); else fusionDeck.push({id,name,img}); renderDeck(); }
+    function renderDeck() {
+      if ($('deck-count')) $('deck-count').textContent = myDeck.length;
+      if ($('side-count')) $('side-count').textContent = sideDeck.length;
+      if ($('fusion-count')) $('fusion-count').textContent = fusionDeck.length;
+      if ($('deck-list')) $('deck-list').innerHTML = myDeck.map((c,i)=>`<div onclick="myDeck.splice(${i},1);renderDeck()" class="cursor-pointer"><img src="${c.img}" class="w-full rounded"/></div>`).join('');
+      if ($('side-list')) $('side-list').innerHTML = sideDeck.map((c,i)=>`<div onclick="sideDeck.splice(${i},1);renderDeck()" class="cursor-pointer"><img src="${c.img}" class="w-full rounded"/></div>`).join('');
+      if ($('fusion-list')) $('fusion-list').innerHTML = fusionDeck.map((c,i)=>`<div onclick="fusionDeck.splice(${i},1);renderDeck()" class="cursor-pointer"><img src="${c.img}" class="w-full rounded"/></div>`).join('');
+    }
     async function exportYDKFile() { const ydk = ['#created by GOAT Stats','#main',...myDeck.map(c=>c.id),'#extra',...fusionDeck.map(c=>c.id),'!side',...sideDeck.map(c=>c.id)].join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ydk])); a.download = 'goat_deck.ydk'; a.click(); }
-    async function importYDKFile(e) { const f = e.target.files?.[0]; if (!f) return; const lines = (await f.text()).split(/\r?\n/).map(x=>x.trim()); let sec='main'; const m=[],ex=[],s=[]; lines.forEach(l=>{ if(l==='#main')sec='main'; else if(l==='#extra')sec='extra'; else if(l==='!side')sec='side'; else if(/^\d+$/.test(l)){ if(sec==='main')m.push(l); else if(sec==='extra')ex.push(l); else s.push(l); } }); const ids=[...new Set([...m,...ex,...s])]; if(!ids.length) return; const data = await (await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?id=${ids.join(',')}`)).json(); const map={}; (data.data||[]).forEach(c=>map[c.id]={id:c.id,name:c.name,img:c.card_images?.[0]?.image_url_small||''}); myDeck=m.map(id=>map[id]).filter(Boolean); fusionDeck=ex.map(id=>map[id]).filter(Boolean); sideDeck=s.map(id=>map[id]).filter(Boolean); renderDeck(); saveProfile(); ydkStatus.textContent = `✓ Importado (${myDeck.length} Main)`; }
+    async function importYDKFile(e) { const f = e.target.files?.[0]; if (!f) return; const lines = (await f.text()).split(/\r?\n/).map(x=>x.trim()); let sec='main'; const m=[],ex=[],s=[]; lines.forEach(l=>{ if(l==='#main')sec='main'; else if(l==='#extra')sec='extra'; else if(l==='!side')sec='side'; else if(/^\d+$/.test(l)){ if(sec==='main')m.push(l); else if(sec==='extra')ex.push(l); else s.push(l); } }); const ids=[...new Set([...m,...ex,...s])]; if(!ids.length) return; const data = await (await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?id=${ids.join(',')}`)).json(); const map={}; (data.data||[]).forEach(c=>map[c.id]={id:c.id,name:c.name,img:c.card_images?.[0]?.image_url_small||''}); myDeck=m.map(id=>map[id]).filter(Boolean); fusionDeck=ex.map(id=>map[id]).filter(Boolean); sideDeck=s.map(id=>map[id]).filter(Boolean); renderDeck(); saveProfile(); if ($('ydk-status')) $('ydk-status').textContent = `✓ Importado (${myDeck.length} Main)`; }
     function saveDeck() { saveProfile(); alert('Mazo guardado.'); }
     function clearDeck() { myDeck=[]; sideDeck=[]; fusionDeck=[]; renderDeck(); saveProfile(); }
-    function renderStats() { const t=stats.wins+stats.losses; statTitles.textContent=userProfile.titles||0; statWins.textContent=stats.wins; statLosses.textContent=stats.losses; statWinrate.textContent=(t?Math.round(stats.wins/t*100):0)+'%'; }
+    function renderStats() { const t=stats.wins+stats.losses; if ($('stat-titles')) $('stat-titles').textContent=userProfile.titles||0; if ($('stat-wins')) $('stat-wins').textContent=stats.wins; if ($('stat-losses')) $('stat-losses').textContent=stats.losses; if ($('stat-winrate')) $('stat-winrate').textContent=(t?Math.round(stats.wins/t*100):0)+'%'; }
 
     function claimTournamentHost() { if (!isUserAdmin()) return; tournamentCode = 'GOAT-' + Math.floor(1000+Math.random()*9000); tournamentHostUid = currentUser.uid; tournamentHostName = userProfile.displayName || currentUser.email.split('@')[0]; tournamentPlayers = []; pendingMatches = []; currentPairings = []; playedPairs = []; activeTournamentCode = tournamentCode; safeSetItem('goat_active_tournament_code', tournamentCode); subscribeRoom(tournamentCode); saveTournamentCloud(); renderTournamentUI(); alert(`Torneo creado: ${tournamentCode}`); }
     function copyTournamentCode() { navigator.clipboard?.writeText(tournamentCode); }
-    async function joinTournamentByCode() { const code = joinTournamentCode.value.trim().toUpperCase(); if (!code || !db || !currentUser) return; const doc = await db.collection('tournaments').doc(code).get(); if (!doc.exists) { alert('Sala no existe.'); return; } subscribeRoom(code); const players = doc.data().players || []; if (!players.some(p=>p.uid===currentUser.uid)) { players.push({ id:'p_'+Date.now(), uid:currentUser.uid, name:userProfile.displayName||currentUser.email.split('@')[0], deck:joinTournamentDeck.value||'Goat', pin:userProfile.pin||'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); await db.collection('tournaments').doc(code).update({ players }); } }
+    async function joinTournamentByCode() { const code = ($('join-tournament-code')?.value || '').trim().toUpperCase(); if (!code || !db || !currentUser) return; const doc = await db.collection('tournaments').doc(code).get(); if (!doc.exists) { alert('Sala no existe.'); return; } subscribeRoom(code); const players = doc.data().players || []; if (!players.some(p=>p.uid===currentUser.uid)) { players.push({ id:'p_'+Date.now(), uid:currentUser.uid, name:userProfile.displayName||currentUser.email.split('@')[0], deck:$('join-tournament-deck')?.value||'Goat', pin:userProfile.pin||'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); await db.collection('tournaments').doc(code).update({ players }); } }
     function subscribeRoom(code) { if (activeTournamentUnsubscribe) activeTournamentUnsubscribe(); activeTournamentUnsubscribe = db.collection('tournaments').doc(code).onSnapshot(doc => { if (!doc.exists) return; const d = doc.data(); tournamentCode=d.code; tournamentHostUid=d.hostUid; tournamentHostName=d.hostName; tournamentPlayers=d.players||[]; pendingMatches=d.pendingMatches||[]; currentPairings=d.pairings||[]; playedPairs=d.playedPairs||[]; renderTournamentUI(); }); }
     async function saveTournamentCloud() { if (!db) return; if (tournamentCode) await db.collection('tournaments').doc(tournamentCode).set({ code:tournamentCode, hostUid:tournamentHostUid, hostName:tournamentHostName, players:tournamentPlayers, pendingMatches, pairings:currentPairings, playedPairs }, { merge:true }); await db.collection('public_tournament').doc('champions_hall').set({ history:tournamentHistory }, { merge:true }); }
-    function registerCurrentUserToTournament() { if (!currentUser || !tournamentCode || tournamentPlayers.some(p=>p.uid===currentUser.uid)) return; tournamentPlayers.push({ id:'p_'+Date.now(), uid:currentUser.uid, name:userProfile.displayName||currentUser.email.split('@')[0], deck:playerDeckInput.value||'Goat', pin:userProfile.pin||'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); renderTournamentUI(); saveTournamentCloud(); }
-    function registerGuestPlayer() { if (!guestNameInput.value.trim() || !tournamentCode) return; tournamentPlayers.push({ id:'g_'+Date.now(), name:guestNameInput.value.trim(), deck:'Invitado', pin:'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); guestNameInput.value=''; renderTournamentUI(); saveTournamentCloud(); }
+    function registerCurrentUserToTournament() { if (!currentUser || !tournamentCode || tournamentPlayers.some(p=>p.uid===currentUser.uid)) return; tournamentPlayers.push({ id:'p_'+Date.now(), uid:currentUser.uid, name:userProfile.displayName||currentUser.email.split('@')[0], deck:$('player-deck-input')?.value||'Goat', pin:userProfile.pin||'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); renderTournamentUI(); saveTournamentCloud(); }
+    function registerGuestPlayer() { const n = ($('guest-name-input')?.value || '').trim(); if (!n || !tournamentCode) return; tournamentPlayers.push({ id:'g_'+Date.now(), name:n, deck:'Invitado', pin:'', wins:0, losses:0, draws:0, points:0, gameDiff:0 }); if ($('guest-name-input')) $('guest-name-input').value=''; renderTournamentUI(); saveTournamentCloud(); }
     function generateSwissRound() { const s=[...tournamentPlayers].sort((a,b)=>b.points-a.points); currentPairings=[]; for(let i=0;i<s.length;i+=2) currentPairings.push(s[i+1]?{p1Id:s[i].id,p1Name:s[i].name,p2Name:s[i+1].name,isBye:false}:{p1Id:s[i].id,p1Name:s[i].name,isBye:true}); renderTournamentUI(); saveTournamentCloud(); }
     function applyBye(id) { const p=tournamentPlayers.find(x=>x.id===id); if(p){p.wins++;p.points+=3;} renderTournamentUI(); saveTournamentCloud(); }
     function clearPairings() { currentPairings=[]; renderTournamentUI(); saveTournamentCloud(); }
-    function submitPendingMatch() { const a=tournamentPlayers.find(p=>p.id===matchPlayerA.value), b=tournamentPlayers.find(p=>p.id===matchPlayerB.value); if(!a||!b||a.id===b.id) return; pendingMatches.push({ id:'m_'+Date.now(), playerAId:a.id, playerAName:a.name, playerBId:b.id, playerBUid:b.uid||null, playerBName:b.name, score:matchScore.value }); renderTournamentUI(); saveTournamentCloud(); }
+    function submitPendingMatch() { const a=tournamentPlayers.find(p=>p.id===$('match-player-a')?.value), b=tournamentPlayers.find(p=>p.id===$('match-player-b')?.value); if(!a||!b||a.id===b.id) return; pendingMatches.push({ id:'m_'+Date.now(), playerAId:a.id, playerAName:a.name, playerBId:b.id, playerBUid:b.uid||null, playerBName:b.name, score:$('match-score')?.value||'2-0' }); renderTournamentUI(); saveTournamentCloud(); }
     function confirmMatch(id) { const m=pendingMatches.find(x=>x.id===id); if(!m) return; const a=tournamentPlayers.find(p=>p.id===m.playerAId), b=tournamentPlayers.find(p=>p.id===m.playerBId); if(m.score==='1-1'){a.draws++;b.draws++;a.points++;b.points++;}else{a.wins++;a.points+=3;b.losses++;a.gameDiff+=(m.score==='2-0'?2:1);b.gameDiff-=(m.score==='2-0'?2:1);} pendingMatches=pendingMatches.filter(x=>x.id!==id); renderTournamentUI(); saveTournamentCloud(); }
-    async function crownChampionAndFinish() { if(!isUserAdmin()||tournamentPlayers.length<4){alert('Requiere Admin y 4+ jugadores.');return;} const champ=tournamentPlayers.find(p=>p.id===winnerSelect.value); if(!champ) return; tournamentHistory.unshift({ title:'Torneo GOAT', date:new Date().toLocaleDateString('es-MX'), winnerName:champ.name, winnerUid:champ.uid||null, winnerDeck:champ.deck, playerCount:tournamentPlayers.length }); if(champ.uid&&db) await db.collection('users').doc(champ.uid).set({ titles:firebase.firestore.FieldValue.increment(1), points:firebase.firestore.FieldValue.increment(200) },{merge:true}); const old=tournamentCode; tournamentCode=''; tournamentPlayers=[]; pendingMatches=[]; currentPairings=[]; if(db&&old) await db.collection('tournaments').doc(old).delete().catch(()=>{}); await saveTournamentCloud(); renderTournamentUI(); renderChampionsUI(); }
+
+    async function crownChampionAndFinish() {
+      if (!isUserAdmin() || tournamentPlayers.length < 4) {
+        alert('Requiere Admin y 4+ jugadores.');
+        return;
+      }
+      const champ = tournamentPlayers.find(p => p.id === $('winner-select')?.value);
+      if (!champ) return;
+
+      const standings = [...tournamentPlayers]
+        .filter(p => p.id !== champ.id)
+        .sort((a, b) => b.points - a.points || (b.gameDiff || 0) - (a.gameDiff || 0));
+      const second = standings[0] || null;
+      const third = standings[1] || null;
+
+      const prevTitles = tournamentHistory.filter(t => (t.winnerUid && t.winnerUid === champ.uid) || t.winnerName === champ.name).length;
+      const newTotalTitles = prevTitles + 1;
+      const bannerRewardId = newTotalTitles >= 10 ? 'banner_coutorrea_dynasty' : 'banner_champion_goat';
+
+      const REWARD_1ST = 200;
+      const REWARD_2ND = 100;
+      const REWARD_3RD = 50;
+
+      tournamentHistory.unshift({
+        title: 'Torneo GOAT',
+        date: new Date().toLocaleDateString('es-MX'),
+        winnerName: champ.name,
+        winnerUid: champ.uid || null,
+        winnerDeck: champ.deck,
+        secondPlaceName: second?.name || '—',
+        thirdPlaceName: third?.name || '—',
+        playerCount: tournamentPlayers.length,
+        rewardBanner: bannerRewardId
+      });
+
+      if (db) {
+        if (champ.uid) {
+          await db.collection('users').doc(champ.uid).set({
+            titles: firebase.firestore.FieldValue.increment(1),
+            points: firebase.firestore.FieldValue.increment(REWARD_1ST),
+            inventory: firebase.firestore.FieldValue.arrayUnion(bannerRewardId),
+            banner: bannerRewardId
+          }, { merge: true });
+        }
+        if (second?.uid) {
+          await db.collection('users').doc(second.uid).set({
+            points: firebase.firestore.FieldValue.increment(REWARD_2ND)
+          }, { merge: true });
+        }
+        if (third?.uid) {
+          await db.collection('users').doc(third.uid).set({
+            points: firebase.firestore.FieldValue.increment(REWARD_3RD)
+          }, { merge: true });
+        }
+      }
+
+      if (currentUser?.uid) {
+        if (currentUser.uid === champ.uid) {
+          userProfile.titles = (userProfile.titles || 0) + 1;
+          userProfile.points = (userProfile.points ?? 500) + REWARD_1ST;
+          userProfile.inventory = Array.from(new Set([...(userProfile.inventory || []), bannerRewardId]));
+          userProfile.banner = bannerRewardId;
+        } else if (second?.uid === currentUser.uid) {
+          userProfile.points = (userProfile.points ?? 500) + REWARD_2ND;
+        } else if (third?.uid === currentUser.uid) {
+          userProfile.points = (userProfile.points ?? 500) + REWARD_3RD;
+        }
+        renderProfileUI();
+        renderShopUI();
+        renderStats();
+      }
+
+      const old = tournamentCode;
+      tournamentCode = '';
+      tournamentPlayers = [];
+      pendingMatches = [];
+      currentPairings = [];
+      if (db && old) await db.collection('tournaments').doc(old).delete().catch(() => {});
+      await saveTournamentCloud();
+      renderTournamentUI();
+      renderChampionsUI();
+
+      alert(
+        `👑 Podio Final:\n` +
+        `1.º ${champ.name}: +1 título, +${REWARD_1ST} pts y ${bannerRewardId === 'banner_coutorrea_dynasty' ? 'Banner Dinastía COUTORREA (Parrot Dragon)' : 'Banner Campeón GOAT (BLS)'}\n` +
+        `2.º ${second?.name || '—'}: +${REWARD_2ND} pts\n` +
+        `3.º ${third?.name || '—'}: +${REWARD_3RD} pts`
+      );
+    }
+
     function resetTournamentData() { if(!isUserAdmin()) return; tournamentPlayers=[]; pendingMatches=[]; currentPairings=[]; renderTournamentUI(); saveTournamentCloud(); }
 
     function renderTournamentUI() {
       const isAdm = isUserAdmin();
-      btnClaimHost.classList.toggle('hidden', !isAdm); hostControls.classList.toggle('hidden', !(isAdm && currentUser?.uid === tournamentHostUid));
-      tournamentCodeBadge.classList.toggle('hidden', !tournamentCode); tournamentCodeDisplay.textContent = tournamentCode || '—';
-      hostStatusText.textContent = tournamentCode ? `Sala ${tournamentCode} • Anfitrión: ${tournamentHostName}` : 'Únete con código o crea una sala (Admin).';
-      participantCountBadge.textContent = `${tournamentPlayers.length} jugadores`;
+      $('btn-claim-host')?.classList.toggle('hidden', !isAdm);
+      $('host-controls')?.classList.toggle('hidden', !(isAdm && currentUser?.uid === tournamentHostUid));
+      $('tournament-code-badge')?.classList.toggle('hidden', !tournamentCode);
+      if ($('tournament-code-display')) $('tournament-code-display').textContent = tournamentCode || '—';
+      if ($('host-status-text')) $('host-status-text').textContent = tournamentCode ? `Sala ${tournamentCode} • Anfitrión: ${tournamentHostName}` : 'Únete con código o crea una sala (Admin).';
+      if ($('participant-count-badge')) $('participant-count-badge').textContent = `${tournamentPlayers.length} jugadores`;
       const opts = tournamentPlayers.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
-      matchPlayerA.innerHTML = opts; matchPlayerB.innerHTML = opts; winnerSelect.innerHTML = opts;
-      pairingsBox.innerHTML = currentPairings.map((c,i)=>c.isBye?`<div class="bg-slate-950 p-2 rounded flex justify-between">Mesa ${i+1}: ${c.p1Name} BYE <button onclick="applyBye('${c.p1Id}')" class="bg-amber-500 text-slate-950 px-2 rounded text-[10px]">+3</button></div>`:`<div class="bg-slate-950 p-2 rounded">Mesa ${i+1}: ${c.p1Name} vs ${c.p2Name}</div>`).join('');
-      pendingMatchesBox.innerHTML = pendingMatches.map(m=>`<div class="bg-slate-950 p-2 rounded flex justify-between text-xs"><span>${m.playerAName} vs ${m.playerBName} (${m.score})</span><button onclick="confirmMatch('${m.id}')" class="bg-emerald-600 px-2 py-1 rounded">Confirmar</button></div>`).join('');
+      if ($('match-player-a')) $('match-player-a').innerHTML = opts;
+      if ($('match-player-b')) $('match-player-b').innerHTML = opts;
+      if ($('winner-select')) $('winner-select').innerHTML = opts;
+      if ($('pairings-box')) $('pairings-box').innerHTML = currentPairings.map((c,i)=>c.isBye?`<div class="bg-slate-950 p-2 rounded flex justify-between">Mesa ${i+1}: ${c.p1Name} BYE <button onclick="applyBye('${c.p1Id}')" class="bg-amber-500 text-slate-950 px-2 rounded text-[10px]">+3</button></div>`:`<div class="bg-slate-950 p-2 rounded">Mesa ${i+1}: ${c.p1Name} vs ${c.p2Name}</div>`).join('');
+      if ($('pending-matches-box')) $('pending-matches-box').innerHTML = pendingMatches.map(m=>`<div class="bg-slate-950 p-2 rounded flex justify-between text-xs"><span>${m.playerAName} vs ${m.playerBName} (${m.score})</span><button onclick="confirmMatch('${m.id}')" class="bg-emerald-600 px-2 py-1 rounded">Confirmar</button></div>`).join('');
       const sorted=[...tournamentPlayers].sort((a,b)=>b.points-a.points||(b.gameDiff||0)-(a.gameDiff||0));
-      rankingTbody.innerHTML = sorted.map((p,i)=>{
-        const pinObj = SHOP_CATALOG.find(x => x.id === p.pin);
-        return `<tr><td class="px-3 py-2">${i+1}</td><td class="px-3 py-2 font-bold flex items-center gap-1.5">${pinObj ? `<img src="${pinObj.img}" class="w-5 h-5 rounded-full object-cover border border-amber-400" alt=""/>` : ''}<span>${p.name}</span></td><td class="px-3 py-2 text-xs text-slate-400">${p.deck}</td><td class="px-3 py-2 text-center text-amber-400 font-bold">${p.points}</td><td class="px-3 py-2 text-center">${p.wins}-${p.losses}-${p.draws}</td><td class="px-3 py-2 text-center">${p.gameDiff||0}</td></tr>`;
-      }).join('');
+      if ($('ranking-tbody')) {
+        $('ranking-tbody').innerHTML = sorted.map((p,i)=>{
+          const pinObj = findItem(p.pin);
+          return `<tr><td class="px-3 py-2">${i+1}</td><td class="px-3 py-2 font-bold flex items-center gap-1.5">${pinObj ? `<img src="${pinObj.img}" class="w-5 h-5 rounded-full object-cover border border-amber-400" alt=""/>` : ''}<span>${p.name}</span></td><td class="px-3 py-2 text-xs text-slate-400">${p.deck}</td><td class="px-3 py-2 text-center text-amber-400 font-bold">${p.points}</td><td class="px-3 py-2 text-center">${p.wins}-${p.losses}-${p.draws}</td><td class="px-3 py-2 text-center">${p.gameDiff||0}</td></tr>`;
+        }).join('');
+      }
     }
 
     function renderChampionsUI() {
       const counts={}; tournamentHistory.forEach(t=>{const k=t.winnerUid||t.winnerName; counts[k]=counts[k]||{name:t.winnerName,titles:0,deck:t.winnerDeck}; counts[k].titles++;});
-      titlesTbody.innerHTML = Object.values(counts).sort((a,b)=>b.titles-a.titles).map((c,i)=>`<tr><td class="px-3 py-2">${i+1}</td><td class="px-3 py-2 font-bold">${c.name}</td><td class="px-3 py-2 text-center text-amber-400">${c.titles}</td><td class="px-3 py-2 text-xs">${c.deck}</td></tr>`).join('');
-      pastTournamentsList.innerHTML = tournamentHistory.map(t=>`<div class="bg-slate-950 p-3 rounded flex justify-between"><span><strong>${t.title}</strong> (${t.date})</span><span class="text-amber-400 font-bold">👑 ${t.winnerName}</span></div>`).join('');
+      if ($('titles-tbody')) $('titles-tbody').innerHTML = Object.values(counts).sort((a,b)=>b.titles-a.titles).map((c,i)=>`<tr><td class="px-3 py-2">${i+1}</td><td class="px-3 py-2 font-bold">${c.name}</td><td class="px-3 py-2 text-center text-amber-400 font-bold">${c.titles}</td><td class="px-3 py-2 text-xs">${c.deck}</td></tr>`).join('');
+      if ($('past-tournaments-list')) $('past-tournaments-list').innerHTML = tournamentHistory.map(t=>{
+        const b = findItem(t.rewardBanner || 'banner_champion_goat');
+        return `<div class="relative overflow-hidden bg-slate-950 border border-slate-800 p-3 rounded-xl flex items-center justify-between gap-2"><div class="absolute inset-0 bg-cover bg-center opacity-25" style="background-image:url('${b?.img||''}')"></div><span class="relative z-10"><strong>${t.title}</strong> (${t.date}) • <em class="text-amber-300">${b?.name||'Banner Campeón GOAT'}</em></span><span class="relative z-10 text-amber-400 font-bold">👑 ${t.winnerName} (+1 pt)</span></div>`;
+      }).join('');
+      const last = tournamentHistory[0];
+      if (last && $('last-champion-banner')) {
+        const b = findItem(last.rewardBanner || 'banner_champion_goat');
+        const champPts = counts[last.winnerUid || last.winnerName]?.titles || 1;
+        $('last-champion-banner').classList.remove('hidden');
+        if ($('last-champ-name')) $('last-champ-name').textContent = `${last.winnerName} (${champPts} pt${champPts === 1 ? '' : 's'})`;
+        if ($('last-champ-meta')) $('last-champ-meta').textContent = `${last.title} • ${last.winnerDeck} • ${b?.name || 'Banner Campeón GOAT'}`;
+        if ($('last-champ-bg') && b?.img) $('last-champ-bg').style.backgroundImage = `url('${b.img}')`;
+      }
     }
 
     const salaParam = new URLSearchParams(location.search).get('sala');
-    if (salaParam) { switchTab('duel'); joinPeerId.value = salaParam; }
+    if (salaParam) { switchTab('duel'); if ($('join-peer-id')) $('join-peer-id').value = salaParam; }
     activeTournamentCode = safeGetItem('goat_active_tournament_code','');
     if (db) {
       db.collection('public_tournament').doc('champions_hall').onSnapshot(d=>{if(d.exists){tournamentHistory=d.data().history||[];renderChampionsUI();}});
       if (activeTournamentCode) subscribeRoom(activeTournamentCode);
     }
-    renderTournamentUI(); renderDuelBoard(); renderShopUI(); renderStats();
+    renderTournamentUI(); renderDuelBoard(); renderShopUI(); renderProfileUI(); renderStats();
   </script>
 </body>
 </html>
