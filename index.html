@@ -148,6 +148,7 @@
           <div id="host-controls" class="hidden flex flex-wrap gap-2">
             <select id="winner-select" class="bg-slate-950 border border-amber-500/60 rounded-lg px-2 py-1.5 text-xs"></select>
             <button onclick="crownChampionAndFinish()" class="text-xs bg-amber-500 text-slate-950 font-bold px-3 py-1.5 rounded-lg">👑 Finalizar y Premiar Podio</button>
+            <button onclick="cancelTournamentWithoutPrizes()" class="text-xs bg-slate-800 hover:bg-slate-700 text-rose-300 font-bold px-3 py-1.5 rounded-lg">🚫 Cancelar Torneo</button>
             <button onclick="resetTournamentData()" class="text-xs bg-rose-900/70 text-rose-200 px-3 py-1.5 rounded-lg">Limpiar Ronda</button>
           </div>
         </div>
@@ -752,7 +753,7 @@
         } else {
           if ($('global-sync-badge')) $('global-sync-badge').textContent = 'Local';
         }
-        renderTournamentUI(); renderShopUI(); renderFriendsUI();
+        renderTournamentUI(); renderShopUI(); renderFriendsUI(); renderChampionsUI();
       });
     }
     async function registerUser() { try { await auth.createUserWithEmailAndPassword(($('auth-email')?.value || '').trim(), $('auth-password')?.value || ''); } catch (e) { if ($('auth-message')) $('auth-message').textContent = e.message; } }
@@ -993,7 +994,6 @@
         if (s[i+1]) {
           currentPairings.push({ p1Id:s[i].id, p1Name:s[i].name, p2Name:s[i+1].name, isBye:false });
         } else {
-          // BYE automático: +3 pts directos sin opción manual
           s[i].wins = (s[i].wins || 0) + 1;
           s[i].points = (s[i].points || 0) + 3;
           byeName = s[i].name;
@@ -1025,6 +1025,50 @@
       }
       pendingMatches = pendingMatches.filter(x => x.id !== id);
       renderTournamentUI(); saveTournamentCloud();
+    }
+
+    async function cancelTournamentWithoutPrizes() {
+      if (!isUserAdmin() || !tournamentCode) return;
+      if (!confirm('¿Cancelar el torneo actual sin repartir puntos ni banners?')) return;
+      const old = tournamentCode;
+      tournamentCode = '';
+      tournamentHostUid = null;
+      tournamentHostName = '';
+      tournamentPlayers = [];
+      pendingMatches = [];
+      currentPairings = [];
+      playedPairs = [];
+      activeTournamentCode = '';
+      safeSetItem('goat_active_tournament_code', '');
+      if (activeTournamentUnsubscribe) { activeTournamentUnsubscribe(); activeTournamentUnsubscribe = null; }
+      if (db && old) await db.collection('tournaments').doc(old).delete().catch(() => {});
+      renderTournamentUI();
+    }
+
+    async function deletePastTournament(index) {
+      if (!isUserAdmin()) return;
+      const removed = tournamentHistory[index];
+      if (!removed) return;
+      if (!confirm(`¿Quitar "${removed.title}" (${removed.winnerName}) del historial?`)) return;
+
+      tournamentHistory.splice(index, 1);
+
+      if (db && removed.winnerUid) {
+        const userRef = db.collection('users').doc(removed.winnerUid);
+        const snap = await userRef.get().catch(() => null);
+        if (snap?.exists) {
+          const curTitles = snap.data().titles || 0;
+          await userRef.set({ titles: Math.max(0, curTitles - 1) }, { merge: true });
+          if (currentUser?.uid === removed.winnerUid) {
+            userProfile.titles = Math.max(0, (userProfile.titles || 0) - 1);
+            renderStats();
+            renderProfileUI();
+          }
+        }
+      }
+
+      await saveTournamentCloud();
+      renderChampionsUI();
     }
 
     async function crownChampionAndFinish() {
@@ -1171,18 +1215,28 @@
     function renderChampionsUI() {
       const counts={}; tournamentHistory.forEach(t=>{const k=t.winnerUid||t.winnerName; counts[k]=counts[k]||{name:t.winnerName,titles:0,deck:t.winnerDeck}; counts[k].titles++;});
       if ($('titles-tbody')) $('titles-tbody').innerHTML = Object.values(counts).sort((a,b)=>b.titles-a.titles).map((c,i)=>`<tr><td class="px-3 py-2">${i+1}</td><td class="px-3 py-2 font-bold">${c.name}</td><td class="px-3 py-2 text-center text-amber-400 font-bold">${c.titles}</td><td class="px-3 py-2 text-xs">${c.deck}</td></tr>`).join('');
-      if ($('past-tournaments-list')) $('past-tournaments-list').innerHTML = tournamentHistory.map(t=>{
-        const b = findItem(t.rewardBanner || 'banner_champion_goat');
-        return `<div class="relative overflow-hidden bg-slate-950 border border-slate-800 p-3 rounded-xl flex items-center justify-between gap-2"><div class="absolute inset-0 bg-cover bg-center opacity-25" style="background-image:url('${b?.img||''}')"></div><span class="relative z-10"><strong>${t.title}</strong> (${t.date}) • <em class="text-amber-300">${b?.name||'Banner Campeón GOAT'}</em></span><span class="relative z-10 text-amber-400 font-bold">👑 ${t.winnerName} (+1 pt)</span></div>`;
-      }).join('');
+      if ($('past-tournaments-list')) {
+        const isAdm = isUserAdmin();
+        $('past-tournaments-list').innerHTML = tournamentHistory.map((t, idx)=>{
+          const b = findItem(t.rewardBanner || 'banner_champion_goat');
+          const delBtn = isAdm
+            ? `<button onclick="deletePastTournament(${idx})" class="ml-2 bg-rose-900/80 hover:bg-rose-700 text-rose-100 text-[11px] font-bold px-2 py-1 rounded">✕ Quitar</button>`
+            : '';
+          return `<div class="relative overflow-hidden bg-slate-950 border border-slate-800 p-3 rounded-xl flex items-center justify-between gap-2"><div class="absolute inset-0 bg-cover bg-center opacity-25" style="background-image:url('${b?.img||''}')"></div><span class="relative z-10"><strong>${t.title}</strong> (${t.date}) • <em class="text-amber-300">${b?.name||'Banner Campeón GOAT'}</em></span><div class="relative z-10 flex items-center"><span class="text-amber-400 font-bold">👑 ${t.winnerName} (+1 pt)</span>${delBtn}</div></div>`;
+        }).join('');
+      }
       const last = tournamentHistory[0];
-      if (last && $('last-champion-banner')) {
-        const b = findItem(last.rewardBanner || 'banner_champion_goat');
-        const champPts = counts[last.winnerUid || last.winnerName]?.titles || 1;
-        $('last-champion-banner').classList.remove('hidden');
-        if ($('last-champ-name')) $('last-champ-name').textContent = `${last.winnerName} (${champPts} pt${champPts === 1 ? '' : 's'})`;
-        if ($('last-champ-meta')) $('last-champ-meta').textContent = `${last.title} • ${last.winnerDeck} • ${b?.name || 'Banner Campeón GOAT'}`;
-        if ($('last-champ-bg') && b?.img) $('last-champ-bg').style.backgroundImage = `url('${b.img}')`;
+      if ($('last-champion-banner')) {
+        if (last) {
+          const b = findItem(last.rewardBanner || 'banner_champion_goat');
+          const champPts = counts[last.winnerUid || last.winnerName]?.titles || 1;
+          $('last-champion-banner').classList.remove('hidden');
+          if ($('last-champ-name')) $('last-champ-name').textContent = `${last.winnerName} (${champPts} pt${champPts === 1 ? '' : 's'})`;
+          if ($('last-champ-meta')) $('last-champ-meta').textContent = `${last.title} • ${last.winnerDeck} • ${b?.name || 'Banner Campeón GOAT'}`;
+          if ($('last-champ-bg') && b?.img) $('last-champ-bg').style.backgroundImage = `url('${b.img}')`;
+        } else {
+          $('last-champion-banner').classList.add('hidden');
+        }
       }
     }
 
