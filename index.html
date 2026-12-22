@@ -274,11 +274,9 @@
                 <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-emerald-600/80 text-white font-bold">P1</span>
               </div>
               <p id="my-lp" class="text-5xl font-mono font-black text-emerald-400 tracking-tight drop-shadow">8000</p>
-              <!-- Barra de vida -->
               <div class="w-full h-3 bg-slate-950/80 rounded-full overflow-hidden border border-slate-700">
                 <div id="my-lp-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
               </div>
-              <!-- Controles rápidos -->
               <div class="grid grid-cols-3 gap-1.5 pt-1">
                 <button onclick="changeLP('me', -100)" class="py-1.5 bg-rose-700/90 hover:bg-rose-600 rounded-lg text-xs font-bold">-100</button>
                 <button onclick="changeLP('me', -500)" class="py-1.5 bg-rose-700/90 hover:bg-rose-600 rounded-lg text-xs font-bold">-500</button>
@@ -307,7 +305,6 @@
                 <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-sky-600/80 text-white font-bold">P2</span>
               </div>
               <p id="opp-lp" class="text-5xl font-mono font-black text-sky-400 tracking-tight drop-shadow">8000</p>
-              <!-- Barra de vida -->
               <div class="w-full h-3 bg-slate-950/80 rounded-full overflow-hidden border border-slate-700">
                 <div id="opp-lp-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 100%"></div>
               </div>
@@ -500,61 +497,97 @@
 
   <script>
     // ==============================
-    // 1. CONFIGURACIÓN DE FIREBASE
+    // 1. NAVEGACIÓN Y MESA (ARRIBA DE TODO - NUNCA SE BLOQUEAN)
     // ==============================
-    const firebaseConfig = {
-      apiKey: "AIzaSyBTOW_XkWimkkUZCKIumBfauGXkaJ0zHxg",
-      authDomain: "coutorrea-card.firebaseapp.com",
-      projectId: "coutorrea-card",
-      storageBucket: "coutorrea-card.firebasestorage.app",
-      messagingSenderId: "748813128106",
-      appId: "1:748813128106:web:490c738d3d1917253f9bd3",
-      measurementId: "G-77QW985ND3"
-    };
+    function switchTab(tabName) {
+      const tabs = ['tournament', 'hall', 'duel', 'friends', 'deck', 'stats', 'account'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`section-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (btn) {
+          btn.className = (t === tabName)
+            ? 'px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-slate-950 transition'
+            : 'px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
+        }
+      });
+    }
 
-    firebase.initializeApp(firebaseConfig);
-    const auth = firebase.auth();
-    const db = firebase.firestore();
+    let timerSeconds = 40 * 60;
+    let timerInterval = null;
+    function updateTimerDisplay() {
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      const el = document.getElementById('round-timer');
+      if (el) el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) { timerSeconds--; updateTimerDisplay(); }
+        else { pauseTimer(); alert('¡Tiempo de ronda terminado!'); }
+      }, 1000);
+    }
+    function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
+    function resetTimer() { pauseTimer(); timerSeconds = 40 * 60; updateTimerDisplay(); }
+    function flipCoin() {
+      const el = document.getElementById('coin-result');
+      if (el) el.textContent = `🪙 ${Math.random() < 0.5 ? 'CARA' : 'CRUZ'}`;
+    }
+    function rollDice() {
+      const el = document.getElementById('dice-result');
+      if (el) el.textContent = `🎲 ${Math.floor(Math.random() * 6) + 1}`;
+    }
+
+    // Helpers seguros para localStorage (evita errores por Tracking Prevention)
+    function safeGetItem(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSetItem(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {
+        console.warn('localStorage bloqueado:', key);
+      }
+    }
+
+    // ==============================
+    // 2. CONFIGURACIÓN DE FIREBASE (PROTEGIDA)
+    // ==============================
+    let auth = null;
+    let db = null;
+    try {
+      if (typeof firebase !== 'undefined') {
+        const firebaseConfig = {
+          apiKey: "AIzaSyBTOW_XkWimkkUZCKIumBfauGXkaJ0zHxg",
+          authDomain: "coutorrea-card.firebaseapp.com",
+          projectId: "coutorrea-card",
+          storageBucket: "coutorrea-card.firebasestorage.app",
+          messagingSenderId: "748813128106",
+          appId: "1:748813128106:web:490c738d3d1917253f9bd3",
+          measurementId: "G-77QW985ND3"
+        };
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth();
+        db = firebase.firestore();
+      }
+    } catch (err) {
+      console.warn('Firebase bloqueado por el navegador (modo local activo):', err);
+    }
 
     // Catálogo de banners exclusivos según torneos ganados
     const BANNERS = [
-      {
-        id: 'kuriboh',
-        name: 'Kuriboh (Estándar)',
-        req: 0,
-        img: 'https://images.ygoprodeck.com/images/cards_cropped/40640057.jpg'
-      },
-      {
-        id: 'dark_magician',
-        name: 'Dark Magician (Estándar)',
-        req: 0,
-        img: 'https://images.ygoprodeck.com/images/cards_cropped/46986414.jpg'
-      },
-      {
-        id: 'pot_of_greed',
-        name: 'Pot of Greed (1+ Torneo)',
-        req: 1,
-        img: 'https://images.ygoprodeck.com/images/cards_cropped/55144522.jpg'
-      },
-      {
-        id: 'bls',
-        name: 'Black Luster Soldier (3+ Torneos)',
-        req: 3,
-        img: 'https://images.ygoprodeck.com/images/cards_cropped/72989439.jpg'
-      },
-      {
-        id: 'blue_eyes',
-        name: 'Blue-Eyes White Dragon (5+ Torneos)',
-        req: 5,
-        img: 'https://images.ygoprodeck.com/images/cards_cropped/89631139.jpg'
-      },
-      {
-        id: 'parrot_coutorrea',
-        name: 'Parrot Dragon — COUTORREAAAAA!!! (10+ Torneos)',
-        req: 10,
-        tag: 'COUTORREAAAAA!!!',
-        img: 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg'
-      }
+      { id: 'kuriboh', name: 'Kuriboh (Estándar)', req: 0, img: 'https://images.ygoprodeck.com/images/cards_cropped/40640057.jpg' },
+      { id: 'dark_magician', name: 'Dark Magician (Estándar)', req: 0, img: 'https://images.ygoprodeck.com/images/cards_cropped/46986414.jpg' },
+      { id: 'pot_of_greed', name: 'Pot of Greed (1+ Torneo)', req: 1, img: 'https://images.ygoprodeck.com/images/cards_cropped/55144522.jpg' },
+      { id: 'bls', name: 'Black Luster Soldier (3+ Torneos)', req: 3, img: 'https://images.ygoprodeck.com/images/cards_cropped/72989439.jpg' },
+      { id: 'blue_eyes', name: 'Blue-Eyes White Dragon (5+ Torneos)', req: 5, img: 'https://images.ygoprodeck.com/images/cards_cropped/89631139.jpg' },
+      { id: 'parrot_coutorrea', name: 'Parrot Dragon — COUTORREAAAAA!!! (10+ Torneos)', req: 10, tag: 'COUTORREAAAAA!!!', img: 'https://images.ygoprodeck.com/images/cards_cropped/62762898.jpg' }
     ];
 
     let currentUser = null;
@@ -567,59 +600,17 @@
     let pendingMatches = [];
     let tournamentHistory = [];
 
-    function getBannerObj(bannerId) {
-      return BANNERS.find(b => b.id === bannerId) || BANNERS[0];
-    }
-    function getBannerImg(bannerId) {
-      return getBannerObj(bannerId).img;
-    }
+    function getBannerObj(bannerId) { return BANNERS.find(b => b.id === bannerId) || BANNERS[0]; }
+    function getBannerImg(bannerId) { return getBannerObj(bannerId).img; }
 
     // ==============================
-    // 2. NAVEGACIÓN DE PESTAÑAS
-    // ==============================
-    function switchTab(tabName) {
-      const tabs = ['tournament', 'hall', 'duel', 'friends', 'deck', 'stats', 'account'];
-      tabs.forEach(t => {
-        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tabName);
-        const btn = document.getElementById(`tab-${t}`);
-        if (t === tabName) {
-          btn.className = 'px-3 py-1.5 rounded-lg text-sm font-medium bg-amber-500 text-slate-950 transition';
-        } else {
-          btn.className = 'px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
-        }
-      });
-    }
-
-    // ==============================
-    // 3. HERRAMIENTAS DE MESA
-    // ==============================
-    let timerSeconds = 40 * 60;
-    let timerInterval = null;
-    function updateTimerDisplay() {
-      const m = Math.floor(timerSeconds / 60);
-      const s = timerSeconds % 60;
-      document.getElementById('round-timer').textContent =
-        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    }
-    function startTimer() {
-      if (timerInterval) return;
-      timerInterval = setInterval(() => {
-        if (timerSeconds > 0) { timerSeconds--; updateTimerDisplay(); }
-        else { pauseTimer(); alert('¡Tiempo de ronda terminado!'); }
-      }, 1000);
-    }
-    function pauseTimer() { clearInterval(timerInterval); timerInterval = null; }
-    function resetTimer() { pauseTimer(); timerSeconds = 40 * 60; updateTimerDisplay(); }
-    function flipCoin() { document.getElementById('coin-result').textContent = `🪙 ${Math.random() < 0.5 ? 'CARA' : 'CRUZ'}`; }
-    function rollDice() { document.getElementById('dice-result').textContent = `🎲 ${Math.floor(Math.random() * 6) + 1}`; }
-
-    // ==============================
-    // 4. TORNEO PRESENCIAL Y ANFITRIÓN
+    // 3. TORNEO PRESENCIAL Y ANFITRIÓN
     // ==============================
     async function saveTournamentCloud() {
-      localStorage.setItem('goat_tournament_players', JSON.stringify(tournamentPlayers));
-      localStorage.setItem('goat_pending_matches', JSON.stringify(pendingMatches));
-      localStorage.setItem('goat_tournament_history', JSON.stringify(tournamentHistory));
+      safeSetItem('goat_tournament_players', JSON.stringify(tournamentPlayers));
+      safeSetItem('goat_pending_matches', JSON.stringify(pendingMatches));
+      safeSetItem('goat_tournament_history', JSON.stringify(tournamentHistory));
+      if (!db) return;
       try {
         await db.collection('public_tournament').doc('local_ranking').set({
           hostUid: tournamentHostUid || null,
@@ -633,18 +624,21 @@
     }
 
     function listenTournamentCloud() {
-      db.collection('public_tournament').doc('local_ranking').onSnapshot(doc => {
-        if (doc.exists) {
-          const data = doc.data();
-          tournamentHostUid = data.hostUid || null;
-          tournamentHostName = data.hostName || '';
-          tournamentPlayers = data.players || [];
-          pendingMatches = data.pendingMatches || [];
-          tournamentHistory = data.history || [];
-          renderTournamentUI();
-          renderChampionsUI();
-        }
-      }, err => console.warn('Usando torneo local:', err));
+      if (!db) return;
+      try {
+        db.collection('public_tournament').doc('local_ranking').onSnapshot(doc => {
+          if (doc.exists) {
+            const data = doc.data();
+            tournamentHostUid = data.hostUid || null;
+            tournamentHostName = data.hostName || '';
+            tournamentPlayers = data.players || [];
+            pendingMatches = data.pendingMatches || [];
+            tournamentHistory = data.history || [];
+            renderTournamentUI();
+            renderChampionsUI();
+          }
+        }, err => console.warn('Usando torneo local:', err));
+      } catch (e) { console.warn('Listener Firestore omitido:', e); }
     }
 
     function claimTournamentHost() {
@@ -674,4 +668,674 @@
       if (tournamentPlayers.some(p => p.uid === currentUser.uid)) { alert('Ya estás inscrito en este torneo.'); return; }
 
       tournamentPlayers.push({
-        id: 'p_' + Date.now(), uid: currentUser.uid,
+        id: 'p_' + Date.now(), uid: currentUser.uid, name: displayName, deck,
+        banner: userProfile.banner || 'kuriboh', wins: 0, losses: 0, draws: 0, points: 0
+      });
+      deckInput.value = '';
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+
+    function registerGuestPlayer() {
+      const nameInput = document.getElementById('guest-name-input');
+      const name = nameInput.value.trim();
+      if (!name) return;
+      if (tournamentPlayers.some(p => p.name.toLowerCase() === name.toLowerCase())) { alert('Ese duelista ya está inscrito.'); return; }
+      tournamentPlayers.push({
+        id: 'g_' + Date.now(), uid: null, name, deck: 'Invitado', banner: 'kuriboh',
+        wins: 0, losses: 0, draws: 0, points: 0
+      });
+      nameInput.value = '';
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+
+    function submitPendingMatch() {
+      const idA = document.getElementById('match-player-a').value;
+      const idB = document.getElementById('match-player-b').value;
+      const score = document.getElementById('match-score').value;
+      if (!idA || !idB || idA === idB) { alert('Selecciona dos duelistas diferentes.'); return; }
+      const pA = tournamentPlayers.find(p => p.id === idA);
+      const pB = tournamentPlayers.find(p => p.id === idB);
+      if (!pA || !pB) return;
+
+      pendingMatches.push({
+        id: 'm_' + Date.now(), playerAId: pA.id, playerAName: pA.name,
+        playerBId: pB.id, playerBName: pB.name, score
+      });
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+
+    function confirmMatch(matchId) {
+      const idx = pendingMatches.findIndex(m => m.id === matchId);
+      if (idx === -1) return;
+      const match = pendingMatches[idx];
+      const pA = tournamentPlayers.find(p => p.id === match.playerAId);
+      const pB = tournamentPlayers.find(p => p.id === match.playerBId);
+      if (pA && pB) {
+        if (match.score === '1-1') { pA.draws++; pB.draws++; pA.points += 1; pB.points += 1; }
+        else { pA.wins++; pA.points += 3; pB.losses++; }
+      }
+      pendingMatches.splice(idx, 1);
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+
+    function rejectMatch(matchId) {
+      pendingMatches = pendingMatches.filter(m => m.id !== matchId);
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+
+    async function crownChampionAndFinish() {
+      if (!currentUser || currentUser.uid !== tournamentHostUid) {
+        alert('Solo el creador (anfitrión) del torneo puede finalizarlo y dar el punto oficial.');
+        return;
+      }
+      if (tournamentPlayers.length < 4) {
+        alert(`Se necesitan mínimo 4 participantes para otorgar punto oficial de torneo (actualmente hay ${tournamentPlayers.length}).`);
+        return;
+      }
+      const winnerId = document.getElementById('winner-select').value;
+      const champ = tournamentPlayers.find(p => p.id === winnerId);
+      if (!champ) return;
+
+      const defaultTitle = `Torneo Semanal #${tournamentHistory.length + 1}`;
+      const title = prompt(`¿Nombre del torneo? (Ganador: ${champ.name})`, defaultTitle);
+      if (title === null) return;
+
+      const today = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+      tournamentHistory.unshift({
+        id: 't_' + Date.now(), title: title.trim() || defaultTitle, date: today,
+        winnerName: champ.name, winnerUid: champ.uid || null, winnerDeck: champ.deck,
+        winnerBanner: champ.banner || 'kuriboh', points: champ.points, playerCount: tournamentPlayers.length
+      });
+
+      if (champ.uid && db) {
+        try {
+          await db.collection('users').doc(champ.uid).set({
+            titles: firebase.firestore.FieldValue.increment(1)
+          }, { merge: true });
+          if (champ.uid === currentUser.uid) {
+            userProfile.titles = (userProfile.titles || 0) + 1;
+            renderProfileUI();
+            renderStats();
+          }
+        } catch (err) { console.error('Error sumando título:', err); }
+      }
+
+      tournamentPlayers.forEach(p => { p.wins = 0; p.losses = 0; p.draws = 0; p.points = 0; });
+      pendingMatches = [];
+      tournamentHostUid = null;
+      tournamentHostName = '';
+      renderTournamentUI();
+      renderChampionsUI();
+      saveTournamentCloud();
+      alert(`👑 ¡${champ.name} recibió su punto oficial de campeón de "${title.trim() || defaultTitle}"!`);
+    }
+
+    function resetTournamentData() {
+      if (!confirm('¿Limpiar jugadores y puntos del torneo actual? (El historial de campeones NO se borra)')) return;
+      tournamentPlayers = [];
+      pendingMatches = [];
+      tournamentHostUid = null;
+      tournamentHostName = '';
+      renderTournamentUI();
+      saveTournamentCloud();
+    }
+
+    function renderTournamentUI() {
+      const count = tournamentPlayers.length;
+      const badge = document.getElementById('participant-count-badge');
+      badge.textContent = count >= 4
+        ? `${count} jugadores (✓ Torneo oficial válido)`
+        : `${count} jugadores (mín. 4 para punto oficial)`;
+      badge.className = count >= 4
+        ? 'text-xs px-2.5 py-1 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700'
+        : 'text-xs px-2.5 py-1 rounded-full bg-slate-800 text-amber-300';
+
+      const hostStatus = document.getElementById('host-status-text');
+      const hostControls = document.getElementById('host-controls');
+      const isHost = currentUser && tournamentHostUid === currentUser.uid;
+      hostStatus.textContent = !tournamentHostUid
+        ? 'Sin anfitrión asignado. El que cree el torneo será el único que pueda dar el punto de ganador.'
+        : `Anfitrión actual: ${tournamentHostName}` + (isHost ? ' (Tú)' : '');
+      hostControls.classList.toggle('hidden', !isHost);
+
+      const optionsHtml = count
+        ? tournamentPlayers.map(p => `<option value="${p.id}">${p.name} (${p.deck})</option>`).join('')
+        : '<option value="">Inscribe jugadores primero</option>';
+      document.getElementById('match-player-a').innerHTML = optionsHtml;
+      document.getElementById('match-player-b').innerHTML = optionsHtml;
+      const winnerSel = document.getElementById('winner-select');
+      if (winnerSel) winnerSel.innerHTML = optionsHtml;
+
+      const pendingBox = document.getElementById('pending-matches-box');
+      pendingBox.innerHTML = !pendingMatches.length ? '' :
+        `<p class="text-xs font-semibold text-amber-300">Pendientes de confirmación del oponente:</p>` +
+        pendingMatches.map(m => `
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-amber-500/40 rounded-lg px-3 py-2 text-sm">
+            <span><strong>${m.playerAName}</strong> vs <strong>${m.playerBName}</strong> — Marcador: <strong class="text-amber-400">${m.score}</strong></span>
+            <div class="flex gap-2">
+              <button onclick="confirmMatch('${m.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-xs font-semibold">✓ Confirmar (${m.playerBName})</button>
+              <button onclick="rejectMatch('${m.id}')" class="bg-rose-700 hover:bg-rose-600 text-white px-3 py-1 rounded text-xs font-semibold">✕ Rechazar</button>
+            </div>
+          </div>
+        `).join('');
+
+      const tbody = document.getElementById('ranking-tbody');
+      if (!count) { tbody.innerHTML = '<tr><td colspan="8" class="px-3 py-4 text-center text-slate-400">Aún no hay duelistas inscritos.</td></tr>'; return; }
+
+      const sorted = [...tournamentPlayers].sort((a, b) => b.points - a.points || b.wins - a.wins);
+      tbody.innerHTML = sorted.map((p, idx) => {
+        const total = p.wins + p.losses + p.draws;
+        const wr = total > 0 ? Math.round((p.wins / total) * 100) : 0;
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1;
+        const isParrot = p.banner === 'parrot_coutorrea';
+        return `
+          <tr class="hover:bg-slate-800/50 transition">
+            <td class="px-3 py-2 font-bold">${medal}</td>
+            <td class="px-3 py-2 font-semibold text-white flex items-center gap-2">
+              <img src="${getBannerImg(p.banner)}" class="w-7 h-7 rounded object-cover border ${isParrot ? 'border-amber-400' : 'border-slate-700'}" alt="" />
+              <span>${p.name}</span>
+              ${isParrot ? '<span class="text-[9px] bg-amber-400 text-slate-950 font-black px-1.5 py-0.5 rounded">COUTORREAAAAA!!!</span>' : ''}
+            </td>
+            <td class="px-3 py-2 text-slate-400 text-xs">${p.deck}</td>
+            <td class="px-3 py-2 text-center font-bold text-amber-400">${p.points}</td>
+            <td class="px-3 py-2 text-center text-emerald-400">${p.wins}</td>
+            <td class="px-3 py-2 text-center text-rose-400">${p.losses}</td>
+            <td class="px-3 py-2 text-center text-sky-400">${p.draws}</td>
+            <td class="px-3 py-2 text-center text-xs">${wr}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderChampionsUI() {
+      const banner = document.getElementById('last-champion-banner');
+      const titlesBody = document.getElementById('titles-tbody');
+      const pastList = document.getElementById('past-tournaments-list');
+
+      if (!tournamentHistory.length) {
+        banner.classList.add('hidden');
+        titlesBody.innerHTML = '<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Aún no hay torneos finalizados.</td></tr>';
+        pastList.innerHTML = '<p class="text-slate-400">Cuando finalicen un torneo, aparecerá aquí quién ganó cada semana.</p>';
+        return;
+      }
+
+      const latest = tournamentHistory[0];
+      banner.classList.remove('hidden');
+      document.getElementById('last-champ-bg').style.backgroundImage = `url('${getBannerImg(latest.winnerBanner)}')`;
+      document.getElementById('last-champ-name').textContent = `${latest.winnerName} — ${latest.title}` + (latest.winnerBanner === 'parrot_coutorrea' ? ' (COUTORREAAAAA!!!)' : '');
+      document.getElementById('last-champ-meta').textContent = `Mazo: ${latest.winnerDeck} • ${latest.date} • ${latest.playerCount || 4} duelistas`;
+
+      const counts = {};
+      tournamentHistory.forEach(t => {
+        const key = (t.winnerUid || t.winnerName).trim().toLowerCase();
+        if (!counts[key]) counts[key] = { name: t.winnerName, titles: 0, lastDeck: t.winnerDeck, banner: t.winnerBanner };
+        counts[key].titles++;
+      });
+
+      const sortedTitles = Object.values(counts).sort((a, b) => b.titles - a.titles);
+      titlesBody.innerHTML = sortedTitles.map((c, idx) => {
+        const medal = idx === 0 ? '👑' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : idx + 1;
+        return `
+          <tr class="hover:bg-slate-800/50 transition">
+            <td class="px-3 py-2 font-bold">${medal}</td>
+            <td class="px-3 py-2 font-semibold text-white flex items-center gap-2">
+              <img src="${getBannerImg(c.banner)}" class="w-8 h-8 rounded object-cover border border-amber-500/40" alt="" />
+              <span>${c.name}</span>
+            </td>
+            <td class="px-3 py-2 text-center font-bold text-amber-400">${c.titles} 🏆</td>
+            <td class="px-3 py-2 text-xs text-slate-400">${c.lastDeck}</td>
+          </tr>
+        `;
+      }).join('');
+
+      pastList.innerHTML = tournamentHistory.map(t => `
+        <div class="relative overflow-hidden flex flex-wrap items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-lg px-4 py-3">
+          <div class="absolute inset-0 bg-cover bg-center opacity-15" style="background-image:url('${getBannerImg(t.winnerBanner)}')"></div>
+          <div class="relative z-10">
+            <p class="font-semibold text-white">${t.title}</p>
+            <p class="text-xs text-slate-300">${t.date} • ${t.playerCount || 4} jugadores</p>
+          </div>
+          <div class="relative z-10 text-right">
+            <p class="text-sm font-bold text-amber-400">👑 ${t.winnerName}</p>
+            <p class="text-xs text-slate-300">${t.winnerDeck}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==============================
+    // 4. SISTEMA DE AMIGOS
+    // ==============================
+    async function addFriend() {
+      const msg = document.getElementById('friend-msg');
+      const input = document.getElementById('add-friend-input');
+      const email = input.value.trim().toLowerCase();
+      msg.textContent = '';
+
+      if (!currentUser || !db) {
+        msg.className = 'text-xs text-rose-400';
+        msg.textContent = 'Inicia sesión en la pestaña Cuenta para agregar amigos.';
+        return;
+      }
+      if (!email || email === currentUser.email.toLowerCase()) {
+        msg.className = 'text-xs text-rose-400';
+        msg.textContent = 'Ingresa un correo válido que no sea el tuyo.';
+        return;
+      }
+
+      try {
+        const snap = await db.collection('users').where('email', '==', email).limit(1).get();
+        if (snap.empty) {
+          msg.className = 'text-xs text-rose-400';
+          msg.textContent = 'No se encontró ningún duelista con ese correo (pídele que se registre primero).';
+          return;
+        }
+        const friendDoc = snap.docs[0];
+        const fData = friendDoc.data();
+        const friends = userProfile.friends || [];
+        if (friends.some(f => f.uid === friendDoc.id)) {
+          msg.className = 'text-xs text-amber-300';
+          msg.textContent = 'Ya tienes a ese duelista en tu lista de amigos.';
+          return;
+        }
+        friends.push({
+          uid: friendDoc.id,
+          email: fData.email,
+          name: fData.displayName || fData.email.split('@')[0],
+          banner: fData.banner || 'kuriboh',
+          titles: fData.titles || 0
+        });
+        userProfile.friends = friends;
+        await db.collection('users').doc(currentUser.uid).set({ friends }, { merge: true });
+        input.value = '';
+        msg.className = 'text-xs text-emerald-400';
+        msg.textContent = `¡${fData.displayName || email} fue agregado a tus amigos!`;
+        renderFriendsUI();
+      } catch (err) {
+        msg.className = 'text-xs text-rose-400';
+        msg.textContent = 'Error al buscar amigo: ' + err.message;
+      }
+    }
+
+    async function removeFriend(uid) {
+      userProfile.friends = (userProfile.friends || []).filter(f => f.uid !== uid);
+      renderFriendsUI();
+      if (currentUser && db) {
+        try {
+          await db.collection('users').doc(currentUser.uid).set({ friends: userProfile.friends }, { merge: true });
+        } catch (e) { console.warn(e); }
+      }
+    }
+
+    function renderFriendsUI() {
+      const emailEl = document.getElementById('my-friend-email');
+      emailEl.textContent = currentUser ? currentUser.email : 'Inicia sesión';
+      const list = document.getElementById('friends-list');
+      const friends = userProfile.friends || [];
+      if (!friends.length) {
+        list.innerHTML = '<p class="col-span-full text-slate-400 text-sm">Aún no has agregado amigos.</p>';
+        return;
+      }
+      list.innerHTML = friends.map(f => `
+        <div class="relative overflow-hidden rounded-xl border border-slate-700 bg-slate-950 p-3 flex flex-col justify-between gap-3">
+          <div class="absolute inset-0 bg-cover bg-center opacity-20" style="background-image:url('${getBannerImg(f.banner)}')"></div>
+          <div class="relative z-10 flex items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-white text-sm">${f.name}</p>
+              <p class="text-[11px] text-amber-300">${f.titles || 0} torneos ganados 🏆</p>
+            </div>
+            <button onclick="removeFriend('${f.uid}')" class="text-xs text-rose-400 hover:text-rose-300 font-bold">✕</button>
+          </div>
+          <button onclick="switchTab('duel')" class="relative z-10 w-full bg-sky-600/90 hover:bg-sky-500 text-white text-xs font-semibold py-1.5 rounded-lg transition">
+            ⚔️ Retar en Duelo Online
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ==============================
+    // 5. PERFIL, BANNERS Y AUTENTICACIÓN
+    // ==============================
+    function renderProfileUI() {
+      const displayName = userProfile.displayName || (currentUser ? currentUser.email.split('@')[0] : 'Duelista');
+      document.getElementById('profile-name-preview').textContent = displayName;
+      document.getElementById('profile-display-name').value = userProfile.displayName || '';
+      document.getElementById('profile-titles-count').textContent = userProfile.titles || 0;
+      document.getElementById('profile-banner-preview').style.backgroundImage = `url('${getBannerImg(userProfile.banner)}')`;
+      document.getElementById('profile-banner-tag').classList.toggle('hidden', userProfile.banner !== 'parrot_coutorrea');
+
+      document.getElementById('duel-my-name').textContent = displayName;
+      document.getElementById('duel-my-bg').style.backgroundImage = `url('${getBannerImg(userProfile.banner)}')`;
+
+      const grid = document.getElementById('banners-grid');
+      grid.innerHTML = BANNERS.map(b => {
+        const unlocked = (userProfile.titles || 0) >= b.req;
+        const selected = userProfile.banner === b.id;
+        return `
+          <button onclick="selectBanner('${b.id}')" ${unlocked ? '' : 'disabled'}
+            class="relative overflow-hidden rounded-lg border p-3 text-left h-24 flex flex-col justify-end transition ${
+              selected ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700'
+            } ${unlocked ? 'hover:border-amber-300 cursor-pointer' : 'opacity-45 cursor-not-allowed'}">
+            <div class="absolute inset-0 bg-cover bg-center" style="background-image:url('${b.img}')"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent"></div>
+            ${b.tag ? `<span class="absolute top-2 right-2 bg-amber-400 text-slate-950 text-[9px] font-black px-2 py-0.5 rounded-full">${b.tag}</span>` : ''}
+            <div class="relative z-10">
+              <p class="text-xs font-bold text-white">${b.name}</p>
+              <p class="text-[10px] ${unlocked ? 'text-emerald-300' : 'text-amber-300'}">${
+                unlocked ? (selected ? '✓ Equipado' : 'Desbloqueado') : `Requiere ${b.req} torneos ganados`
+              }</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    async function selectBanner(bannerId) {
+      const b = BANNERS.find(x => x.id === bannerId);
+      if (!b || (userProfile.titles || 0) < b.req) return;
+      userProfile.banner = bannerId;
+      renderProfileUI();
+      await saveProfile();
+    }
+
+    async function saveProfile() {
+      if (!currentUser || !db) return;
+      const newName = document.getElementById('profile-display-name').value.trim();
+      if (newName) userProfile.displayName = newName;
+      renderProfileUI();
+      try {
+        await db.collection('users').doc(currentUser.uid).set({
+          email: currentUser.email, displayName: userProfile.displayName,
+          banner: userProfile.banner, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      } catch (err) { console.error('Error guardando perfil:', err); }
+    }
+
+    if (auth) {
+      auth.onAuthStateChanged(async (user) => {
+        currentUser = user;
+        const loggedOutDiv = document.getElementById('auth-logged-out');
+        const loggedInDiv = document.getElementById('auth-logged-in');
+        const badge = document.getElementById('global-sync-badge');
+
+        if (user) {
+          loggedOutDiv.classList.add('hidden');
+          loggedInDiv.classList.remove('hidden');
+          document.getElementById('user-email-display').textContent = user.email;
+          badge.textContent = 'Nube conectada';
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-900/60 text-emerald-300 border border-emerald-700';
+          await loadCloudData();
+        } else {
+          loggedOutDiv.classList.remove('hidden');
+          loggedInDiv.classList.add('hidden');
+          badge.textContent = 'Local';
+          badge.className = 'text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400';
+          loadLocalData();
+        }
+        renderTournamentUI();
+        renderFriendsUI();
+      });
+    }
+
+    async function registerUser() {
+      const msg = document.getElementById('auth-message');
+      if (!auth) { msg.textContent = 'Firebase está bloqueado por tu navegador.'; return; }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      msg.textContent = '';
+      try { await auth.createUserWithEmailAndPassword(email, password); }
+      catch (err) { msg.textContent = 'Error al registrarse: ' + err.message; }
+    }
+    async function loginUser() {
+      const msg = document.getElementById('auth-message');
+      if (!auth) { msg.textContent = 'Firebase está bloqueado por tu navegador.'; return; }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      msg.textContent = '';
+      try { await auth.signInWithEmailAndPassword(email, password); }
+      catch (err) { msg.textContent = 'Error al iniciar sesión: ' + err.message; }
+    }
+    function logoutUser() { if (auth) auth.signOut(); }
+
+    async function loadCloudData() {
+      if (!currentUser || !db) return;
+      try {
+        const doc = await db.collection('users').doc(currentUser.uid).get();
+        if (doc.exists) {
+          const data = doc.data();
+          myDeck = data.deck || [];
+          stats = data.stats || { wins: 0, losses: 0 };
+          userProfile.displayName = data.displayName || '';
+          userProfile.banner = data.banner || 'kuriboh';
+          userProfile.titles = data.titles || 0;
+          userProfile.friends = data.friends || [];
+          if (data.deckName) document.getElementById('deck-name-input').value = data.deckName;
+        }
+        renderDeck();
+        renderStats();
+        renderProfileUI();
+        renderFriendsUI();
+      } catch (err) { console.error('Error cargando de Firestore:', err); }
+    }
+
+    async function saveCloudData() {
+      const deckName = document.getElementById('deck-name-input').value.trim() || 'Goat Control';
+      safeSetItem('goat_deck', JSON.stringify(myDeck));
+      safeSetItem('goat_deck_name', deckName);
+      safeSetItem('goat_stats', JSON.stringify(stats));
+      if (currentUser && db) {
+        try {
+          await db.collection('users').doc(currentUser.uid).set({
+            email: currentUser.email, deckName, deck: myDeck, stats,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        } catch (err) { console.error('Error guardando en Firestore:', err); }
+      }
+    }
+
+    function loadLocalData() {
+      try {
+        myDeck = JSON.parse(safeGetItem('goat_deck', '[]'));
+        stats = JSON.parse(safeGetItem('goat_stats', '{"wins":0,"losses":0}'));
+        tournamentPlayers = JSON.parse(safeGetItem('goat_tournament_players', '[]'));
+        pendingMatches = JSON.parse(safeGetItem('goat_pending_matches', '[]'));
+        tournamentHistory = JSON.parse(safeGetItem('goat_tournament_history', '[]'));
+        const savedName = safeGetItem('goat_deck_name', '');
+        if (savedName) document.getElementById('deck-name-input').value = savedName;
+      } catch (e) { console.warn('Error leyendo datos locales:', e); }
+      renderDeck();
+      renderStats();
+      renderTournamentUI();
+      renderChampionsUI();
+      renderFriendsUI();
+    }
+
+    // ==============================
+    // 6. BUSCADOR Y MAZOS
+    // ==============================
+    async function searchCards() {
+      const query = document.getElementById('card-search-input').value.trim();
+      const resultsDiv = document.getElementById('search-results');
+      if (!query) return;
+      resultsDiv.innerHTML = '<p class="col-span-full text-slate-400 text-sm">Buscando cartas...</p>';
+      try {
+        const res = await fetch(`https://db.ygoprodeck.com/api/v7/cardinfo.php?fname=${encodeURIComponent(query)}`);
+        const data = await res.json();
+        const cards = (data.data || []).slice(0, 15);
+        if (!cards.length) { resultsDiv.innerHTML = '<p class="col-span-full text-slate-400 text-sm">No se encontraron cartas.</p>'; return; }
+        resultsDiv.innerHTML = '';
+        cards.forEach(card => {
+          const img = card.card_images?.[0]?.image_url_small || '';
+          const div = document.createElement('div');
+          div.className = 'bg-slate-950 border border-slate-800 rounded-lg p-2 flex flex-col items-center text-center hover:border-amber-400 transition cursor-pointer';
+          div.innerHTML = `<img src="${img}" alt="${card.name}" class="w-full rounded mb-1.5" loading="lazy" /><p class="text-xs font-medium line-clamp-2 mb-1">${card.name}</p><button class="mt-auto text-[11px] bg-amber-500 text-slate-950 font-semibold px-2 py-0.5 rounded w-full">+ Agregar</button>`;
+          div.onclick = () => addCardToDeck({ name: card.name, img });
+          resultsDiv.appendChild(div);
+        });
+      } catch (err) {
+        resultsDiv.innerHTML = '<p class="col-span-full text-rose-400 text-sm">No se encontró ninguna carta con ese nombre.</p>';
+      }
+    }
+    function addCardToDeck(card) { if (myDeck.length >= 60) return; myDeck.push(card); renderDeck(); }
+    function removeCardFromDeck(index) { myDeck.splice(index, 1); renderDeck(); }
+    function renderDeck() {
+      const list = document.getElementById('deck-list');
+      document.getElementById('deck-count').textContent = myDeck.length;
+      if (!myDeck.length) { list.innerHTML = '<p class="col-span-full text-slate-400 text-sm">Tu mazo está vacío.</p>'; return; }
+      list.innerHTML = '';
+      myDeck.forEach((card, idx) => {
+        const div = document.createElement('div');
+        div.className = 'relative bg-slate-950 border border-slate-800 rounded p-1 text-center group';
+        div.innerHTML = `<img src="${card.img}" alt="${card.name}" class="w-full rounded" /><p class="text-[10px] truncate mt-1">${card.name}</p><button onclick="removeCardFromDeck(${idx})" class="absolute top-1 right-1 bg-rose-600 text-white rounded-full w-5 h-5 text-xs font-bold opacity-0 group-hover:opacity-100 transition">×</button>`;
+        list.appendChild(div);
+      });
+    }
+    async function saveDeck() { await saveCloudData(); alert(currentUser ? '¡Mazo guardado en la nube!' : 'Mazo guardado en este dispositivo.'); }
+    function clearDeck() { if (!confirm('¿Seguro que quieres vaciar tu mazo?')) return; myDeck = []; renderDeck(); saveCloudData(); }
+
+    // ==============================
+    // 7. ESTADÍSTICAS PERSONALES
+    // ==============================
+    function renderStats() {
+      const total = stats.wins + stats.losses;
+      const winrate = total > 0 ? Math.round((stats.wins / total) * 100) : 0;
+      document.getElementById('stat-titles').textContent = userProfile.titles || 0;
+      document.getElementById('stat-wins').textContent = stats.wins;
+      document.getElementById('stat-losses').textContent = stats.losses;
+      document.getElementById('stat-winrate').textContent = `${winrate}%`;
+    }
+    function recordMatch(result) { if (result === 'win') stats.wins++; else stats.losses++; renderStats(); saveCloudData(); }
+    function resetStats() { if (!confirm('¿Reiniciar victorias y derrotas?')) return; stats = { wins: 0, losses: 0 }; renderStats(); saveCloudData(); }
+
+    // ==============================
+    // 8. ARENA DE DUELO ONLINE P2P
+    // ==============================
+    let peer = null, conn = null, myLP = 8000, oppLP = 8000;
+
+    function updateLPBars() {
+      const myPct = Math.min(100, Math.max(0, (myLP / 8000) * 100));
+      const oppPct = Math.min(100, Math.max(0, (oppLP / 8000) * 100));
+      const myBar = document.getElementById('my-lp-bar');
+      const oppBar = document.getElementById('opp-lp-bar');
+      myBar.style.width = `${myPct}%`;
+      oppBar.style.width = `${oppPct}%`;
+      myBar.className = `h-full transition-all duration-300 ${myLP <= 2000 ? 'bg-rose-500' : myLP <= 4000 ? 'bg-amber-400' : 'bg-emerald-500'}`;
+      oppBar.className = `h-full transition-all duration-300 ${oppLP <= 2000 ? 'bg-rose-500' : oppLP <= 4000 ? 'bg-amber-400' : 'bg-sky-500'}`;
+    }
+
+    function sendMyIdentity() {
+      if (conn && conn.open) {
+        const myName = userProfile.displayName || (currentUser ? currentUser.email.split('@')[0] : 'Duelista');
+        conn.send({ type: 'profile', name: myName, banner: userProfile.banner || 'kuriboh' });
+      }
+    }
+
+    function createDuelRoom() {
+      if (typeof Peer === 'undefined') { alert('No se pudo cargar PeerJS.'); return; }
+      peer = new Peer('goat-' + Math.floor(1000 + Math.random() * 9000));
+      peer.on('open', id => {
+        document.getElementById('my-peer-id').textContent = id;
+        document.getElementById('p2p-status').textContent = 'Estado: Esperando oponente...';
+      });
+      peer.on('connection', connection => { conn = connection; setupConnection(); });
+    }
+    function joinDuelRoom() {
+      if (typeof Peer === 'undefined') { alert('No se pudo cargar PeerJS.'); return; }
+      const targetId = document.getElementById('join-peer-id').value.trim();
+      if (!targetId) return;
+      peer = new Peer();
+      peer.on('open', () => { conn = peer.connect(targetId); setupConnection(); });
+    }
+    function setupConnection() {
+      conn.on('open', () => {
+        document.getElementById('p2p-status').textContent = 'Estado: ¡Conectado al duelo!';
+        addChatLine('Sistema', '¡Conectado con el oponente!');
+        sendMyIdentity();
+      });
+      conn.on('data', data => {
+        if (data.type === 'profile') {
+          document.getElementById('duel-opp-name').textContent = data.name;
+          document.getElementById('duel-opp-bg').style.backgroundImage = `url('${getBannerImg(data.banner)}')`;
+        } else if (data.type === 'lp') {
+          oppLP = data.value;
+          document.getElementById('opp-lp').textContent = oppLP;
+          updateLPBars();
+        } else if (data.type === 'reset') {
+          myLP = 8000; oppLP = 8000;
+          document.getElementById('my-lp').textContent = myLP;
+          document.getElementById('opp-lp').textContent = oppLP;
+          updateLPBars();
+          addChatLine('Sistema', 'El oponente reinició los LP a 8000.');
+        } else if (data.type === 'chat') {
+          addChatLine(data.sender || 'Oponente', data.message);
+        } else if (data.type === 'action') {
+          addChatLine('Arena', data.message);
+        }
+      });
+    }
+    function changeLP(who, amount) {
+      if (who === 'me') {
+        myLP = Math.max(0, myLP + amount);
+        document.getElementById('my-lp').textContent = myLP;
+        updateLPBars();
+        if (conn && conn.open) conn.send({ type: 'lp', value: myLP });
+      }
+    }
+    function halveLP(who) {
+      if (who === 'me') {
+        myLP = Math.floor(myLP / 2);
+        document.getElementById('my-lp').textContent = myLP;
+        updateLPBars();
+        if (conn && conn.open) conn.send({ type: 'lp', value: myLP });
+      }
+    }
+    function resetLP() {
+      myLP = 8000; oppLP = 8000;
+      document.getElementById('my-lp').textContent = myLP;
+      document.getElementById('opp-lp').textContent = oppLP;
+      updateLPBars();
+      if (conn && conn.open) conn.send({ type: 'reset' });
+    }
+    function duelFlipCoin() {
+      const res = Math.random() < 0.5 ? 'CARA' : 'CRUZ';
+      const myName = userProfile.displayName || 'P1';
+      const msg = `${myName} lanzó una moneda: 🪙 ${res}`;
+      addChatLine('Arena', msg);
+      if (conn && conn.open) conn.send({ type: 'action', message: msg });
+    }
+    function duelRollDice() {
+      const res = Math.floor(Math.random() * 6) + 1;
+      const myName = userProfile.displayName || 'P1';
+      const msg = `${myName} tiró un dado: 🎲 ${res}`;
+      addChatLine('Arena', msg);
+      if (conn && conn.open) conn.send({ type: 'action', message: msg });
+    }
+    function sendChat() {
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      const myName = userProfile.displayName || 'Tú';
+      addChatLine(myName, msg);
+      if (conn && conn.open) conn.send({ type: 'chat', sender: myName, message: msg });
+      input.value = '';
+    }
+    function addChatLine(sender, text) {
+      const box = document.getElementById('duel-chat');
+      const p = document.createElement('p');
+      p.innerHTML = `<strong class="text-amber-400">${sender}:</strong> ${text}`;
+      box.appendChild(p);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // Inicializar
+    loadLocalData();
+    listenTournamentCloud();
+    updateLPBars();
+  </script>
+</body>
+</html>
